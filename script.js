@@ -1,0 +1,1553 @@
+(function () {
+  'use strict';
+
+  /* =========================================================
+   *  STATE
+   * ========================================================= */
+  let audioCtx = null;
+  let matrixAnimId = null;
+  let matrixRunning = false;
+  let projects = [];
+  let resumes = [];
+  let adminLoggedIn = false;
+  let editingProjectId = null;
+  let projectImageData = null;
+  let currentDetailProjectId = null;
+  let lightboxImages = [];
+  let lightboxIndex = 0;
+
+  /* =========================================================
+   *  1. AUDIO ENGINE (Web Audio API)
+   * ========================================================= */
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playBeep(freq, duration, vol, type) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    gain.gain.value = vol || 0.1;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function playKeyClick() {
+    playBeep(1800, 0.04, 0.06, 'square');
+  }
+
+  function playAmbientHum() {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.value = 55;
+    gain.gain.value = 0.03;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 9);
+    osc.stop(audioCtx.currentTime + 9);
+  }
+
+  function playDataStream() {
+    if (!audioCtx) return;
+    for (let i = 0; i < 12; i++) {
+      const freq = 300 + Math.random() * 2000;
+      const delay = i * 0.15 + Math.random() * 0.1;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.value = 0.04;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + 0.08);
+      osc.stop(audioCtx.currentTime + delay + 0.1);
+    }
+  }
+
+  function playBurstExplosion() {
+    if (!audioCtx) return;
+
+    // noise buffer
+    const bufferSize = audioCtx.sampleRate * 0.5;
+    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = noiseBuffer;
+    const noiseGain = audioCtx.createGain();
+    noiseGain.gain.value = 0.15;
+    noise.connect(noiseGain);
+    noiseGain.connect(audioCtx.destination);
+    noise.start(audioCtx.currentTime);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+    noise.stop(audioCtx.currentTime + 0.5);
+
+    // low boom oscillator
+    const boom = audioCtx.createOscillator();
+    const boomGain = audioCtx.createGain();
+    boom.type = 'sine';
+    boom.frequency.value = 60;
+    boomGain.gain.value = 0.2;
+    boom.connect(boomGain);
+    boomGain.connect(audioCtx.destination);
+    boom.start(audioCtx.currentTime);
+    boom.frequency.exponentialRampToValueAtTime(20, audioCtx.currentTime + 0.6);
+    boomGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.6);
+    boom.stop(audioCtx.currentTime + 0.7);
+
+    // high shatter beeps
+    for (let i = 0; i < 6; i++) {
+      const freq = 2000 + Math.random() * 4000;
+      const delay = Math.random() * 0.3;
+      playBeep(freq, 0.06, 0.05, 'square');
+    }
+  }
+
+  function playAccessGranted() {
+    if (!audioCtx) return;
+    const notes = [523, 659, 784, 1047];
+    notes.forEach(function (freq, i) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.value = 0.1;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + i * 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + i * 0.15 + 0.3);
+      osc.stop(audioCtx.currentTime + i * 0.15 + 0.35);
+    });
+  }
+
+  /* =========================================================
+   *  2. MATRIX RAIN
+   * ========================================================= */
+  const katakana = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+  const hexChars = '0123456789ABCDEF';
+  const symbols = '!@#$%^&*()_+-=[]{}|;:<>?/~';
+  const cyberWords = ['BREACH', 'NMAP', 'EXPLOIT', 'ROOTKIT', 'PAYLOAD', 'SHELL', 'DDOS', 'PHISH', 'TROJAN', 'CIPHER', 'PROXY', 'DAEMON', 'KERNEL', 'VECTOR', 'INJECT'];
+  const allChars = katakana + hexChars + symbols;
+
+  let matrixCanvas, matrixCtx, columns;
+
+  function getRandomChar() {
+    if (Math.random() < 0.03) {
+      return cyberWords[Math.floor(Math.random() * cyberWords.length)];
+    }
+    return allChars[Math.floor(Math.random() * allChars.length)];
+  }
+
+  function initMatrix() {
+    matrixCanvas = document.getElementById('matrix-canvas');
+    if (!matrixCanvas) return;
+    matrixCtx = matrixCanvas.getContext('2d');
+    matrixCanvas.width = window.innerWidth;
+    matrixCanvas.height = window.innerHeight;
+
+    const fontSize = 14;
+    const colCount = Math.floor(matrixCanvas.width / fontSize);
+    columns = [];
+    for (let i = 0; i < colCount; i++) {
+      columns.push({
+        x: i * fontSize,
+        y: Math.random() * matrixCanvas.height,
+        speed: 0.5 + Math.random() * 1.5,
+        brightness: 0.5 + Math.random() * 0.5,
+        fontSize: fontSize
+      });
+    }
+  }
+
+  function drawMatrix() {
+    if (!matrixCtx) return;
+    matrixCtx.fillStyle = 'rgba(0, 0, 0, 0.06)';
+    matrixCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+
+    columns.forEach(function (col) {
+      var ch = getRandomChar();
+      var green = Math.floor(200 * col.brightness + 55);
+      matrixCtx.fillStyle = 'rgba(0, ' + green + ', 65, ' + col.brightness + ')';
+      matrixCtx.font = col.fontSize + 'px monospace';
+      matrixCtx.fillText(ch, col.x, col.y);
+
+      // brighter head
+      matrixCtx.fillStyle = 'rgba(180, 255, 180, ' + (col.brightness * 0.9) + ')';
+      matrixCtx.fillText(ch, col.x, col.y);
+
+      col.y += col.speed * col.fontSize * 0.6;
+      if (col.y > matrixCanvas.height && Math.random() > 0.975) {
+        col.y = 0;
+        col.speed = 0.5 + Math.random() * 1.5;
+        col.brightness = 0.5 + Math.random() * 0.5;
+      }
+    });
+  }
+
+  function startMatrix() {
+    initMatrix();
+    matrixRunning = true;
+    (function loop() {
+      if (!matrixRunning) return;
+      drawMatrix();
+      matrixAnimId = requestAnimationFrame(loop);
+    })();
+  }
+
+  function stopMatrix() {
+    matrixRunning = false;
+    if (matrixAnimId) cancelAnimationFrame(matrixAnimId);
+  }
+
+  /* =========================================================
+   *  3. TERMINAL TYPING
+   * ========================================================= */
+  var terminalCommands = [
+    { text: '$ nmap -sV -A -T4 192.168.1.0/24', type: 'cmd', delay: 40, pause: 400 },
+    { text: 'Starting Nmap 7.94 ( https://nmap.org )', type: 'result', delay: 10, pause: 200 },
+    { text: 'Discovered open port 22/tcp on 192.168.1.105', type: 'result', delay: 10, pause: 150 },
+    { text: 'Discovered open port 80/tcp on 192.168.1.105', type: 'result', delay: 10, pause: 150 },
+    { text: 'Discovered open port 443/tcp on 192.168.1.105', type: 'result', delay: 10, pause: 300 },
+    { text: '$ msfconsole -q', type: 'cmd', delay: 40, pause: 500 },
+    { text: 'msf6 > use exploit/multi/handler', type: 'cmd', delay: 35, pause: 300 },
+    { text: '[*] Using configured payload generic/shell_reverse_tcp', type: 'result', delay: 10, pause: 200 },
+    { text: '$ hydra -l admin -P /usr/share/wordlists/rockyou.txt ssh://192.168.1.105', type: 'cmd', delay: 35, pause: 400 },
+    { text: '[DATA] attacking ssh://192.168.1.105:22/', type: 'result', delay: 10, pause: 200 },
+    { text: '[WARNING] Brute-force detected — switching to stealth mode', type: 'warning', delay: 10, pause: 300 },
+    { text: '[22][ssh] host: 192.168.1.105   login: admin   password: ********', type: 'result', delay: 10, pause: 300 },
+    { text: '$ python3 exploit.py --target 192.168.1.105 --payload reverse_shell', type: 'cmd', delay: 35, pause: 400 },
+    { text: '[*] Sending payload...', type: 'result', delay: 10, pause: 300 },
+    { text: '[*] Meterpreter session 1 opened at 192.168.1.10:4444', type: 'result', delay: 10, pause: 200 },
+    { text: '[+] ACCESS GRANTED — Welcome, Operator.', type: 'success', delay: 10, pause: 0 }
+  ];
+
+  function typeCommand(cmd) {
+    return new Promise(function (resolve) {
+      var terminalOutput = document.getElementById('terminal-output');
+      if (!terminalOutput) { resolve(); return; }
+
+      var line = document.createElement('div');
+      line.classList.add('terminal-line', 'type-' + cmd.type);
+      terminalOutput.appendChild(line);
+      terminalOutput.scrollTop = terminalOutput.scrollHeight;
+
+      var idx = 0;
+      function typeNext() {
+        if (idx < cmd.text.length) {
+          line.textContent += cmd.text[idx];
+          if (cmd.type === 'cmd') playKeyClick();
+          idx++;
+          terminalOutput.scrollTop = terminalOutput.scrollHeight;
+          setTimeout(typeNext, cmd.delay);
+        } else {
+          setTimeout(resolve, cmd.pause);
+        }
+      }
+      typeNext();
+    });
+  }
+
+  async function runTerminal() {
+    for (var i = 0; i < terminalCommands.length; i++) {
+      await typeCommand(terminalCommands[i]);
+    }
+  }
+
+  /* =========================================================
+   *  4. INTRO SEQUENCE
+   * ========================================================= */
+  function startIntro() {
+    var startPrompt = document.getElementById('start-prompt');
+    if (startPrompt) startPrompt.classList.add('hidden');
+
+    initAudio();
+    startMatrix();
+    playAmbientHum();
+    playDataStream();
+
+    // 0.5s — run terminal
+    setTimeout(function () {
+      runTerminal();
+    }, 500);
+
+    // 3.5s — glitch overlay
+    setTimeout(function () {
+      var glitch = document.getElementById('glitch-overlay');
+      if (glitch) glitch.classList.add('active');
+      for (var i = 0; i < 5; i++) {
+        setTimeout(function () {
+          playBeep(100 + Math.random() * 3000, 0.08, 0.06, 'sawtooth');
+        }, i * 150);
+      }
+    }, 3500);
+
+    // 4.5s — explosion, flash, transition
+    setTimeout(function () {
+      playBurstExplosion();
+      playAccessGranted();
+
+      // white flash
+      var flash = document.createElement('div');
+      flash.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:99999;opacity:1;transition:opacity 0.6s ease;';
+      document.body.appendChild(flash);
+      setTimeout(function () { flash.style.opacity = '0'; }, 50);
+      setTimeout(function () { flash.remove(); }, 700);
+
+      stopMatrix();
+
+      var intro = document.getElementById('intro-screen');
+      if (intro) {
+        intro.style.transition = 'opacity 1s ease';
+        intro.style.opacity = '0';
+        setTimeout(function () {
+          intro.classList.add('hidden');
+          intro.style.display = 'none';
+        }, 1000);
+      }
+
+      var portfolio = document.getElementById('portfolio');
+      if (portfolio) {
+        portfolio.classList.remove('hidden');
+        portfolio.style.opacity = '0';
+        portfolio.style.transition = 'opacity 1s ease';
+        setTimeout(function () { portfolio.style.opacity = '1'; }, 50);
+      }
+
+      initPortfolio();
+    }, 4500);
+  }
+
+  /* =========================================================
+   *  5. PORTFOLIO INIT
+   * ========================================================= */
+  function initPortfolio() {
+    initParticles();
+    initTypingAnimation();
+    initCounters();
+    initSkillBars();
+    initScrollAnimations();
+    loadSavedImages();
+    loadProjects();
+    loadResumes();
+    loadSavedBio();
+    loadSavedAbout();
+    initNavScroll();
+    initAdminAuth();
+    initImageCrop();
+    initImageEditOverlays();
+    initBioEdit();
+    initAboutEdit();
+    initProjectEditModal();
+    initResumeAdd();
+    initModalCloseHandlers();
+    initLightbox();
+  }
+
+  /* =========================================================
+   *  5a. PARTICLES
+   * ========================================================= */
+  let particleCanvas, particleCtx, particles, particleAnimId;
+
+  function initParticles() {
+    particleCanvas = document.getElementById('particle-canvas');
+    if (!particleCanvas) return;
+    particleCtx = particleCanvas.getContext('2d');
+
+    function resize() {
+      particleCanvas.width = particleCanvas.parentElement.clientWidth || window.innerWidth;
+      particleCanvas.height = particleCanvas.parentElement.clientHeight || window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    particles = [];
+    var count = 60;
+    for (var i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * particleCanvas.width,
+        y: Math.random() * particleCanvas.height,
+        vx: (Math.random() - 0.5) * 0.8,
+        vy: (Math.random() - 0.5) * 0.8,
+        r: 1.5 + Math.random() * 1.5
+      });
+    }
+
+    function drawParticles() {
+      particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > particleCanvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > particleCanvas.height) p.vy *= -1;
+
+        particleCtx.beginPath();
+        particleCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        particleCtx.fillStyle = 'rgba(0, 255, 65, 0.6)';
+        particleCtx.fill();
+
+        for (var j = i + 1; j < particles.length; j++) {
+          var q = particles[j];
+          var dx = p.x - q.x;
+          var dy = p.y - q.y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 120) {
+            particleCtx.beginPath();
+            particleCtx.moveTo(p.x, p.y);
+            particleCtx.lineTo(q.x, q.y);
+            particleCtx.strokeStyle = 'rgba(0, 255, 65, ' + (1 - dist / 120) * 0.3 + ')';
+            particleCtx.lineWidth = 0.5;
+            particleCtx.stroke();
+          }
+        }
+      }
+      particleAnimId = requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
+  }
+
+  /* =========================================================
+   *  5b. TYPING ANIMATION
+   * ========================================================= */
+  function initTypingAnimation() {
+    var titles = [
+      'Cyber Security Professional',
+      'Penetration Tester',
+      'SOC Analyst',
+      'Ethical Hacker',
+      'Threat Hunter'
+    ];
+    var el = document.getElementById('typed-title');
+    if (!el) return;
+
+    var titleIdx = 0;
+    var charIdx = 0;
+    var deleting = false;
+
+    function tick() {
+      var current = titles[titleIdx];
+      if (!deleting) {
+        el.textContent = current.substring(0, charIdx + 1);
+        charIdx++;
+        if (charIdx === current.length) {
+          deleting = true;
+          setTimeout(tick, 1800);
+          return;
+        }
+        setTimeout(tick, 100);
+      } else {
+        el.textContent = current.substring(0, charIdx);
+        charIdx--;
+        if (charIdx < 0) {
+          deleting = false;
+          charIdx = 0;
+          titleIdx = (titleIdx + 1) % titles.length;
+          setTimeout(tick, 400);
+          return;
+        }
+        setTimeout(tick, 50);
+      }
+    }
+    tick();
+  }
+
+  /* =========================================================
+   *  5c. COUNTERS
+   * ========================================================= */
+  function initCounters() {
+    var counters = document.querySelectorAll('.stat-number');
+    counters.forEach(function (el) {
+      var target = parseInt(el.getAttribute('data-target'), 10) || 0;
+      var duration = 2000;
+      var start = 0;
+      var startTime = null;
+
+      function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        var progress = Math.min((timestamp - startTime) / duration, 1);
+        el.textContent = Math.floor(progress * target);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = target;
+        }
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* =========================================================
+   *  5d. SKILL BARS
+   * ========================================================= */
+  function initSkillBars() {
+    var fills = document.querySelectorAll('.skill-fill');
+    fills.forEach(function (el) {
+      var level = el.getAttribute('data-level') || 0;
+      setTimeout(function () {
+        el.style.width = level + '%';
+      }, 300);
+    });
+  }
+
+  /* =========================================================
+   *  5e. SCROLL ANIMATIONS
+   * ========================================================= */
+  function initScrollAnimations() {
+    var sections = document.querySelectorAll('section');
+    if (!sections.length) return;
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+    sections.forEach(function (s) { observer.observe(s); });
+  }
+
+  /* =========================================================
+   *  5f. PROFILE PIC
+   * ========================================================= */
+  function loadSavedImages() {
+    var dp = localStorage.getItem('portfolio_dp');
+    if (dp) { var el = document.getElementById('profile-photo'); if (el) el.src = dp; }
+    var ab = localStorage.getItem('portfolio_about_img');
+    if (ab) { var el2 = document.getElementById('about-photo'); if (el2) el2.src = ab; }
+    var ct = localStorage.getItem('portfolio_contact_img');
+    if (ct) { var el3 = document.getElementById('contact-photo'); if (el3) el3.src = ct; }
+  }
+
+  /* =========================================================
+   *  6. DEFAULT PROJECTS DATA
+   * ========================================================= */
+  var defaultProjects = [
+    {
+      id: 'p1',
+      title: 'Keystroke Dynamics Authentication',
+      short: 'Behavioral security layer using typing rhythm analysis with 90%+ anomaly detection accuracy.',
+      desc: 'Built a passive, zero-interaction security layer for servers and enterprise endpoints that continuously profiles each user\u2019s typing rhythm, dwell time, and flight time. Creates a per-user behavioral baseline and flags or blocks sessions with deviating patterns \u2014 defending against credential theft and insider threats.',
+      tech: ['Python', 'ML', 'Isolation Forest', 'AES-256'],
+      features: ['90%+ anomaly detection accuracy', 'Per-user behavioral baseline profiling', 'AES-256 encrypted biometric templates', 'Adaptive drift detection & re-enrollment', 'Real-time session monitoring'],
+      screenshots: [],
+      link: 'https://github.com/parmindersinghbti',
+      img: ''
+    },
+    {
+      id: 'p2',
+      title: 'CyberNet Scanner',
+      short: 'Unified 5 security tools into one automated pipeline, cutting manual reporting time by 60%.',
+      desc: 'Unified Nmap, Nessus, OpenVAS, Nikto, Nuclei into a single automated pipeline with real-time alerting. Added an intelligent suggestion engine for system hardening and integrated a historical attack database for predictive risk scoring.',
+      tech: ['Python', 'Nmap', 'Nessus', 'Nikto', 'Nuclei', 'OpenVAS'],
+      features: ['5 tools unified into single pipeline', 'Real-time alerting system', 'Intelligent hardening suggestions', 'Historical attack database', '60% reduction in manual reporting'],
+      screenshots: [],
+      link: 'https://github.com/parmindersinghbti',
+      img: ''
+    },
+    {
+      id: 'p3',
+      title: 'SMS Kavach',
+      short: 'Android app to detect and auto-delete fraudulent SMS using ML and NLP.',
+      desc: 'Built an Android app to detect and auto-delete fraudulent SMS messages. Trained a supervised ML model on labeled real/spam data using NLP techniques, enabling real-time classification and automatic deletion to protect users from phishing and scam threats.',
+      tech: ['Python', 'ML', 'NLP', 'scikit-learn', 'Android'],
+      features: ['Real-time SMS classification', 'Auto-delete fraudulent messages', 'NLP-powered text analysis', 'Supervised ML model', 'Anti-phishing protection'],
+      screenshots: [],
+      link: 'https://github.com/parmindersinghbti',
+      img: ''
+    }
+  ];
+
+  /* =========================================================
+   *  7. ACCESS GRANTED/DENIED POPUP (Sudo Login Feedback)
+   * ========================================================= */
+  function showAccessPopup(granted) {
+    var popup = document.getElementById('access-result-popup');
+    var textEl = document.getElementById('access-popup-text');
+    if (!popup || !textEl) return;
+
+    textEl.innerHTML = '';
+    popup.classList.remove('denied');
+    if (!granted) popup.classList.add('denied');
+    popup.classList.remove('hidden');
+
+    var lines = granted
+      ? [
+          { text: '> Verifying credentials...', cls: '' },
+          { text: '> Authentication successful', cls: '' },
+          { text: '> Elevating privileges to root...', cls: '' },
+          { text: '> [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588] 100%', cls: '' },
+          { text: '> ACCESS GRANTED', cls: 'success' }
+        ]
+      : [
+          { text: '> Verifying credentials...', cls: '' },
+          { text: '> Authentication failed', cls: '' },
+          { text: '> [ERROR] Invalid username or password', cls: '' },
+          { text: '> ACCESS DENIED', cls: 'failed' }
+        ];
+
+    var lineIdx = 0;
+    function typeLine() {
+      if (lineIdx >= lines.length) {
+        if (granted) playAccessGranted();
+        setTimeout(function () {
+          popup.classList.add('hidden');
+        }, granted ? 1200 : 1500);
+        return;
+      }
+
+      var lineData = lines[lineIdx];
+      var div = document.createElement('div');
+      if (lineData.cls) div.classList.add(lineData.cls);
+      textEl.appendChild(div);
+
+      var ci = 0;
+      function typeChar() {
+        if (ci < lineData.text.length) {
+          div.textContent += lineData.text[ci];
+          ci++;
+          setTimeout(typeChar, 20);
+        } else {
+          lineIdx++;
+          setTimeout(typeLine, 150);
+        }
+      }
+      typeChar();
+    }
+    typeLine();
+  }
+
+  /* =========================================================
+   *  8. RENDER PROJECTS
+   * ========================================================= */
+  function loadProjects() {
+    var stored = localStorage.getItem('portfolio_projects');
+    if (stored) {
+      try { projects = JSON.parse(stored); } catch (e) { projects = defaultProjects.slice(); }
+    } else {
+      projects = defaultProjects.slice();
+    }
+    renderProjectCards();
+  }
+
+  function renderProjectCards() {
+    var container = document.getElementById('project-cards');
+    if (!container) return;
+    container.innerHTML = '';
+
+    projects.forEach(function (proj) {
+      var card = document.createElement('div');
+      card.classList.add('project-card');
+      card.setAttribute('data-id', proj.id);
+
+      var html = '';
+      if (proj.img) {
+        html += '<img src="' + escHtml(proj.img) + '" alt="' + escHtml(proj.title) + '" class="project-card-img">';
+      }
+      html += '<div class="project-card-body">';
+      html += '<h3>' + escHtml(proj.title) + '</h3>';
+      html += '<div class="project-card-tech">';
+      proj.tech.forEach(function (t) {
+        html += '<span class="tech-tag">' + escHtml(t) + '</span>';
+      });
+      html += '</div>';
+      html += '<p>' + escHtml(proj.short) + '</p>';
+      html += '</div>';
+      // Admin edit/delete buttons
+      html += '<div class="project-card-admin">';
+      html += '<button class="btn btn-sm proj-edit-btn" data-id="' + proj.id + '">✏️ Edit</button>';
+      html += '<button class="btn btn-sm btn-danger proj-del-btn" data-id="' + proj.id + '">🗑️ Delete</button>';
+      html += '</div>';
+
+      card.innerHTML = html;
+
+      card.querySelector('.project-card-body').addEventListener('click', function () {
+        openProjectDetail(proj);
+      });
+      var editBtn = card.querySelector('.proj-edit-btn');
+      if (editBtn) editBtn.addEventListener('click', function(e) { e.stopPropagation(); openEditProject(proj.id); });
+      var delBtn = card.querySelector('.proj-del-btn');
+      if (delBtn) delBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (confirm('Delete "' + proj.title + '"?')) {
+          projects = projects.filter(function(p) { return p.id !== proj.id; });
+          localStorage.setItem('portfolio_projects', JSON.stringify(projects));
+          renderProjectCards();
+        }
+      });
+      container.appendChild(card);
+    });
+
+    // Add project card (admin only)
+    var addCard = document.createElement('div');
+    addCard.classList.add('project-card-add');
+    addCard.innerHTML = '<span class="add-icon">+</span><span>ADD PROJECT</span>';
+    addCard.addEventListener('click', function() { openEditProject(null); });
+    container.appendChild(addCard);
+  }
+
+  /* =========================================================
+   *  9. PROJECT DETAIL MODAL
+   * ========================================================= */
+  function openProjectDetail(proj) {
+    var modal = document.getElementById('project-detail-modal');
+    if (!modal) return;
+
+    currentDetailProjectId = proj.id;
+
+    var detailHero = document.getElementById('detail-hero');
+    var detailImg = document.getElementById('detail-img');
+    var detailTitle = document.getElementById('detail-title');
+    var detailTech = document.getElementById('detail-tech');
+    var detailDesc = document.getElementById('detail-desc');
+    var detailLink = document.getElementById('detail-link');
+    var detailFeatures = document.getElementById('detail-features');
+    var detailFeaturesSection = document.getElementById('detail-features-section');
+    var detailScreenshots = document.getElementById('detail-screenshots');
+    var detailScreenshotsSection = document.getElementById('detail-screenshots-section');
+    var detailEditBtn = document.getElementById('detail-edit-btn');
+    var detailAddSsBtn = document.getElementById('detail-add-ss-btn');
+    var detailHeroBadge = document.getElementById('detail-hero-badge');
+
+    // Hero image
+    if (detailHero && detailImg) {
+      if (proj.img) {
+        detailImg.src = proj.img;
+        detailImg.style.display = 'block';
+        detailHero.classList.remove('no-image');
+      } else {
+        detailImg.style.display = 'none';
+        detailHero.classList.add('no-image');
+      }
+    }
+
+    // Hero badge (tech count)
+    if (detailHeroBadge) {
+      detailHeroBadge.innerHTML = '';
+      var badgeSpan = document.createElement('span');
+      badgeSpan.className = 'tech-tag';
+      badgeSpan.textContent = proj.tech.length + ' TECHNOLOGIES';
+      detailHeroBadge.appendChild(badgeSpan);
+    }
+
+    // Title
+    if (detailTitle) detailTitle.textContent = proj.title;
+
+    // Tech tags
+    if (detailTech) {
+      detailTech.innerHTML = '';
+      proj.tech.forEach(function (t) {
+        var span = document.createElement('span');
+        span.classList.add('tech-tag');
+        span.textContent = t;
+        detailTech.appendChild(span);
+      });
+    }
+
+    // Description
+    if (detailDesc) detailDesc.textContent = proj.desc || 'No description available.';
+
+    // Features
+    var features = proj.features || [];
+    if (detailFeatures) {
+      detailFeatures.innerHTML = '';
+      features.forEach(function (f) {
+        var li = document.createElement('li');
+        li.textContent = f;
+        detailFeatures.appendChild(li);
+      });
+    }
+    if (detailFeaturesSection) {
+      detailFeaturesSection.style.display = features.length > 0 ? 'block' : 'none';
+    }
+
+    // Screenshots
+    var screenshots = proj.screenshots || [];
+    if (detailScreenshots) {
+      detailScreenshots.innerHTML = '';
+      if (screenshots.length === 0) {
+        var emptyDiv = document.createElement('div');
+        emptyDiv.className = 'detail-ss-empty';
+        emptyDiv.textContent = 'No screenshots yet';
+        detailScreenshots.appendChild(emptyDiv);
+      } else {
+        screenshots.forEach(function (ssData, idx) {
+          var item = document.createElement('div');
+          item.className = 'detail-ss-item';
+          var img = document.createElement('img');
+          img.src = ssData;
+          img.alt = 'Screenshot ' + (idx + 1);
+          img.addEventListener('click', function () {
+            openLightbox(screenshots, idx);
+          });
+          item.appendChild(img);
+
+          // Admin delete button
+          var delBtn = document.createElement('button');
+          delBtn.className = 'detail-ss-delete';
+          delBtn.innerHTML = '\u00d7';
+          delBtn.title = 'Delete screenshot';
+          delBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (confirm('Delete this screenshot?')) {
+              deleteProjectScreenshot(proj.id, idx);
+            }
+          });
+          item.appendChild(delBtn);
+          detailScreenshots.appendChild(item);
+        });
+      }
+    }
+
+    // Link
+    if (detailLink) {
+      if (proj.link) {
+        detailLink.href = proj.link;
+        detailLink.classList.remove('hidden');
+        detailLink.style.display = 'inline-flex';
+      } else {
+        detailLink.classList.add('hidden');
+        detailLink.style.display = 'none';
+      }
+    }
+
+    // Admin edit button
+    if (detailEditBtn) {
+      detailEditBtn.onclick = function () {
+        modal.classList.add('hidden');
+        openEditProject(proj.id);
+      };
+    }
+
+    // Admin add screenshot button
+    if (detailAddSsBtn) {
+      detailAddSsBtn.onclick = function () {
+        addProjectScreenshot(proj.id);
+      };
+    }
+
+    modal.classList.remove('hidden');
+  }
+
+  /* =========================================================
+   *  9b. SCREENSHOT MANAGEMENT
+   * ========================================================= */
+  function addProjectScreenshot(projectId) {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.multiple = true;
+    input.addEventListener('change', function (e) {
+      var files = Array.from(e.target.files);
+      if (!files.length) return;
+
+      var proj = projects.find(function (p) { return p.id === projectId; });
+      if (!proj) return;
+      if (!proj.screenshots) proj.screenshots = [];
+
+      var loaded = 0;
+      files.forEach(function (file) {
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          proj.screenshots.push(ev.target.result);
+          loaded++;
+          if (loaded === files.length) {
+            localStorage.setItem('portfolio_projects', JSON.stringify(projects));
+            // Refresh the detail modal
+            openProjectDetail(proj);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+    input.click();
+  }
+
+  function deleteProjectScreenshot(projectId, index) {
+    var proj = projects.find(function (p) { return p.id === projectId; });
+    if (!proj || !proj.screenshots) return;
+    proj.screenshots.splice(index, 1);
+    localStorage.setItem('portfolio_projects', JSON.stringify(projects));
+    openProjectDetail(proj);
+  }
+
+  /* =========================================================
+   *  9c. SCREENSHOT LIGHTBOX
+   * ========================================================= */
+  function openLightbox(images, startIndex) {
+    var lightbox = document.getElementById('screenshot-lightbox');
+    var img = document.getElementById('lightbox-img');
+    var counter = document.getElementById('lightbox-counter');
+    if (!lightbox || !img) return;
+
+    lightboxImages = images;
+    lightboxIndex = startIndex || 0;
+    updateLightboxImage();
+    lightbox.classList.remove('hidden');
+  }
+
+  function closeLightbox() {
+    var lightbox = document.getElementById('screenshot-lightbox');
+    if (lightbox) lightbox.classList.add('hidden');
+  }
+
+  function updateLightboxImage() {
+    var img = document.getElementById('lightbox-img');
+    var counter = document.getElementById('lightbox-counter');
+    if (!img || !lightboxImages.length) return;
+    img.src = lightboxImages[lightboxIndex];
+    if (counter) {
+      counter.textContent = (lightboxIndex + 1) + ' / ' + lightboxImages.length;
+    }
+    // Show/hide nav buttons
+    var prevBtn = document.getElementById('lightbox-prev');
+    var nextBtn = document.getElementById('lightbox-next');
+    if (prevBtn) prevBtn.style.display = lightboxImages.length > 1 ? 'flex' : 'none';
+    if (nextBtn) nextBtn.style.display = lightboxImages.length > 1 ? 'flex' : 'none';
+  }
+
+  function initLightbox() {
+    var closeBtn = document.getElementById('lightbox-close');
+    var prevBtn = document.getElementById('lightbox-prev');
+    var nextBtn = document.getElementById('lightbox-next');
+    var backdrop = document.querySelector('#screenshot-lightbox .lightbox-backdrop');
+
+    if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+    if (backdrop) backdrop.addEventListener('click', closeLightbox);
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function () {
+        lightboxIndex = (lightboxIndex - 1 + lightboxImages.length) % lightboxImages.length;
+        updateLightboxImage();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        lightboxIndex = (lightboxIndex + 1) % lightboxImages.length;
+        updateLightboxImage();
+      });
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', function (e) {
+      var lightbox = document.getElementById('screenshot-lightbox');
+      if (!lightbox || lightbox.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft' && prevBtn) prevBtn.click();
+      if (e.key === 'ArrowRight' && nextBtn) nextBtn.click();
+    });
+  }
+
+  /* =========================================================
+   *  10. RENDER RESUMES
+   * ========================================================= */
+  var defaultResumes = [
+    { id: 'r1', title: 'Cybersecurity Resume', data: null, filename: 'Resume.pdf', localPath: 'RESUME/Resume.pdf' }
+  ];
+
+  function loadResumes() {
+    var stored = localStorage.getItem('portfolio_resumes');
+    if (stored) {
+      try { resumes = JSON.parse(stored); } catch (e) { resumes = defaultResumes.slice(); }
+    } else {
+      resumes = defaultResumes.slice();
+    }
+    renderResumeCards();
+  }
+
+  function renderResumeCards() {
+    var container = document.getElementById('resume-cards');
+    if (!container) return;
+    container.innerHTML = '';
+
+    if (!resumes.length) {
+      container.innerHTML = '<p class="empty-msg">No resumes uploaded yet</p>';
+      return;
+    }
+
+    resumes.forEach(function (r) {
+      var card = document.createElement('div');
+      card.classList.add('resume-card');
+
+      var downloadHref = '';
+      var downloadAttr = '';
+      if (r.data) {
+        downloadHref = r.data;
+        downloadAttr = r.filename || 'resume.pdf';
+      } else if (r.localPath) {
+        downloadHref = r.localPath;
+        downloadAttr = r.filename || 'resume.pdf';
+      }
+
+      var html = '<div class="resume-icon">\uD83D\uDCC4</div>';
+      html += '<h4>' + escHtml(r.title) + '</h4>';
+      html += '<div class="resume-actions">';
+      html += '<a class="btn btn-sm" href="' + escHtml(downloadHref) + '" download="' + escHtml(downloadAttr) + '">Download</a>';
+      html += '<button class="btn btn-sm btn-danger resume-delete-btn" data-id="' + r.id + '">Delete</button>';
+      html += '</div>';
+
+      card.innerHTML = html;
+      container.appendChild(card);
+    });
+
+    container.querySelectorAll('.resume-delete-btn').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var id = btn.getAttribute('data-id');
+        if (confirm('Delete this resume?')) {
+          resumes = resumes.filter(function (r) { return r.id !== id; });
+          localStorage.setItem('portfolio_resumes', JSON.stringify(resumes));
+          renderResumeCards();
+          renderAdminResumes();
+        }
+      });
+    });
+  }
+
+  /* =========================================================
+   *  11. ADMIN AUTH (SUDO USER)
+   * ========================================================= */
+  var ADMIN_USER = 'vortex';
+  var ADMIN_PASS = 'Vortex120';
+
+  function enableAdminMode() {
+    adminLoggedIn = true;
+    sessionStorage.setItem('admin_logged_in', 'true');
+    document.body.classList.add('admin-mode');
+    var bar = document.getElementById('admin-mode-bar');
+    if (bar) bar.classList.remove('hidden');
+    var sudoBtn = document.getElementById('sudo-user-btn');
+    if (sudoBtn) sudoBtn.classList.add('active');
+    renderProjectCards();
+  }
+
+  function disableAdminMode() {
+    adminLoggedIn = false;
+    sessionStorage.removeItem('admin_logged_in');
+    document.body.classList.remove('admin-mode');
+    var bar = document.getElementById('admin-mode-bar');
+    if (bar) bar.classList.add('hidden');
+    var sudoBtn = document.getElementById('sudo-user-btn');
+    if (sudoBtn) sudoBtn.classList.remove('active');
+    renderProjectCards();
+  }
+
+  function initAdminAuth() {
+    if (sessionStorage.getItem('admin_logged_in') === 'true') {
+      enableAdminMode();
+    }
+
+    var sudoBtn = document.getElementById('sudo-user-btn');
+    var loginModal = document.getElementById('sudo-login-modal');
+    var loginForm = document.getElementById('sudo-login-form');
+    var loginError = document.getElementById('sudo-login-error');
+    var loginClose = document.getElementById('sudo-login-close');
+    var logoutBtn = document.getElementById('admin-logout-btn');
+
+    if (sudoBtn) {
+      sudoBtn.addEventListener('click', function () {
+        if (adminLoggedIn) {
+          disableAdminMode();
+        } else {
+          if (loginModal) loginModal.classList.remove('hidden');
+          if (loginError) loginError.classList.add('hidden');
+        }
+      });
+    }
+
+    if (loginForm) {
+      loginForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var user = document.getElementById('sudo-username');
+        var pass = document.getElementById('sudo-password');
+        if (user && pass && user.value === ADMIN_USER && pass.value === ADMIN_PASS) {
+          if (loginModal) loginModal.classList.add('hidden');
+          loginForm.reset();
+          showAccessPopup(true);
+          setTimeout(function () { enableAdminMode(); }, 2500);
+        } else {
+          if (loginModal) loginModal.classList.add('hidden');
+          loginForm.reset();
+          showAccessPopup(false);
+        }
+      });
+    }
+
+    if (loginClose) {
+      loginClose.addEventListener('click', function () {
+        if (loginModal) loginModal.classList.add('hidden');
+      });
+    }
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', function () {
+        disableAdminMode();
+      });
+    }
+  }
+
+  /* =========================================================
+   *  12. IMAGE CROP/PREVIEW SYSTEM
+   * ========================================================= */
+  var cropState = { targetImgId: null, imgData: null, zoom: 100, offsetX: 0, offsetY: 0, dragging: false, startX: 0, startY: 0, shape: 'circle' };
+
+  function initImageCrop() {
+    var container = document.getElementById('crop-container');
+    var cropImg = document.getElementById('crop-image');
+    var zoomSlider = document.getElementById('crop-zoom');
+    var zoomVal = document.getElementById('crop-zoom-val');
+    var saveBtn = document.getElementById('crop-save');
+    var cancelBtn = document.getElementById('crop-cancel');
+    var closeBtn = document.getElementById('crop-close');
+    var modal = document.getElementById('image-crop-modal');
+
+    // Shape buttons
+    document.querySelectorAll('.crop-shape-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.crop-shape-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        cropState.shape = btn.getAttribute('data-shape');
+        if (container) {
+          container.classList.remove('square', 'wide');
+          if (cropState.shape !== 'circle') container.classList.add(cropState.shape);
+        }
+      });
+    });
+
+    if (zoomSlider) {
+      zoomSlider.addEventListener('input', function () {
+        cropState.zoom = parseInt(zoomSlider.value);
+        if (zoomVal) zoomVal.textContent = cropState.zoom + '%';
+        applyCropTransform();
+      });
+    }
+
+    // Drag to pan
+    if (container) {
+      container.addEventListener('mousedown', function (e) {
+        cropState.dragging = true; cropState.startX = e.clientX - cropState.offsetX; cropState.startY = e.clientY - cropState.offsetY;
+        e.preventDefault();
+      });
+      window.addEventListener('mousemove', function (e) {
+        if (!cropState.dragging) return;
+        cropState.offsetX = e.clientX - cropState.startX; cropState.offsetY = e.clientY - cropState.startY;
+        applyCropTransform();
+      });
+      window.addEventListener('mouseup', function () { cropState.dragging = false; });
+      container.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        cropState.zoom = Math.max(50, Math.min(300, cropState.zoom + (e.deltaY < 0 ? 10 : -10)));
+        if (zoomSlider) zoomSlider.value = cropState.zoom;
+        if (zoomVal) zoomVal.textContent = cropState.zoom + '%';
+        applyCropTransform();
+      });
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', function () {
+        var canvas = document.createElement('canvas');
+        var ctx = canvas.getContext('2d');
+        var size = cropState.shape === 'wide' ? { w: 400, h: 220 } : { w: 300, h: 300 };
+        canvas.width = size.w; canvas.height = size.h;
+        var img = new Image(); img.src = cropState.imgData;
+        img.onload = function () {
+          var scale = cropState.zoom / 100;
+          var iw = img.width * scale, ih = img.height * scale;
+          var dx = (size.w - iw) / 2 + cropState.offsetX;
+          var dy = (size.h - ih) / 2 + cropState.offsetY;
+          ctx.drawImage(img, dx, dy, iw, ih);
+          var result = canvas.toDataURL('image/jpeg', 0.9);
+          var target = document.getElementById(cropState.targetImgId);
+          if (target) target.src = result;
+          if (cropState.targetImgId === 'profile-photo') localStorage.setItem('portfolio_dp', result);
+          if (cropState.targetImgId === 'about-photo') localStorage.setItem('portfolio_about_img', result);
+          if (cropState.targetImgId === 'contact-photo') localStorage.setItem('portfolio_contact_img', result);
+          if (modal) modal.classList.add('hidden');
+        };
+      });
+    }
+
+    function closeCrop() { if (modal) modal.classList.add('hidden'); }
+    if (cancelBtn) cancelBtn.addEventListener('click', closeCrop);
+    if (closeBtn) closeBtn.addEventListener('click', closeCrop);
+  }
+
+  function applyCropTransform() {
+    var cropImg = document.getElementById('crop-image');
+    if (!cropImg) return;
+    var scale = cropState.zoom / 100;
+    cropImg.style.transform = 'translate(calc(-50% + ' + cropState.offsetX + 'px), calc(-50% + ' + cropState.offsetY + 'px)) scale(' + scale + ')';
+  }
+
+  function openCropModal(targetImgId, file) {
+    var modal = document.getElementById('image-crop-modal');
+    var cropImg = document.getElementById('crop-image');
+    var zoomSlider = document.getElementById('crop-zoom');
+    var zoomVal = document.getElementById('crop-zoom-val');
+    var container = document.getElementById('crop-container');
+    if (!modal || !cropImg) return;
+
+    cropState.targetImgId = targetImgId;
+    cropState.zoom = 100; cropState.offsetX = 0; cropState.offsetY = 0;
+    if (zoomSlider) zoomSlider.value = 100;
+    if (zoomVal) zoomVal.textContent = '100%';
+    if (container) { container.classList.remove('square', 'wide'); }
+    document.querySelectorAll('.crop-shape-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-shape') === 'circle');
+    });
+    cropState.shape = 'circle';
+
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      cropState.imgData = ev.target.result;
+      cropImg.src = cropState.imgData;
+      applyCropTransform();
+      modal.classList.remove('hidden');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function initImageEditOverlays() {
+    document.querySelectorAll('.img-edit-overlay').forEach(function (overlay) {
+      overlay.addEventListener('click', function () {
+        var targetId = overlay.getAttribute('data-target');
+        var input = document.createElement('input');
+        input.type = 'file'; input.accept = 'image/*';
+        input.addEventListener('change', function (e) {
+          var file = e.target.files[0];
+          if (file) openCropModal(targetId, file);
+        });
+        input.click();
+      });
+    });
+  }
+
+  /* =========================================================
+   *  13. EDITABLE BIO
+   * ========================================================= */
+  function loadSavedBio() {
+    var saved = localStorage.getItem('portfolio_hero_bio');
+    if (saved) {
+      var el = document.getElementById('hero-bio');
+      if (el) el.textContent = saved;
+    }
+  }
+
+  function initBioEdit() {
+    var btn = document.getElementById('edit-bio-btn');
+    var modal = document.getElementById('bio-edit-modal');
+    var form = document.getElementById('bio-edit-form');
+    var cancelBtn = document.getElementById('bio-edit-cancel');
+    if (!btn || !modal || !form) return;
+
+    btn.addEventListener('click', function() {
+      var current = document.getElementById('hero-bio');
+      var ta = document.getElementById('bio-hero-text');
+      if (ta && current) ta.value = current.textContent;
+      modal.classList.remove('hidden');
+    });
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var ta = document.getElementById('bio-hero-text');
+      if (ta) {
+        var el = document.getElementById('hero-bio');
+        if (el) el.textContent = ta.value;
+        localStorage.setItem('portfolio_hero_bio', ta.value);
+      }
+      modal.classList.add('hidden');
+    });
+
+    if (cancelBtn) cancelBtn.addEventListener('click', function() { modal.classList.add('hidden'); });
+  }
+
+  /* =========================================================
+   *  14. EDITABLE ABOUT
+   * ========================================================= */
+  function loadSavedAbout() {
+    var saved = localStorage.getItem('portfolio_about_text');
+    if (saved) {
+      var el = document.getElementById('about-bio-text');
+      if (el) el.textContent = saved;
+    }
+    var specs = localStorage.getItem('portfolio_about_specs');
+    if (specs) {
+      try {
+        var arr = JSON.parse(specs);
+        var container = document.getElementById('about-terminal-body');
+        if (container) {
+          var specEls = container.querySelectorAll('.cmd-output.highlight');
+          specEls.forEach(function(el) { el.remove(); });
+          var insertBefore = container.querySelector('p:last-of-type');
+          arr.forEach(function(s) {
+            var p = document.createElement('p');
+            p.className = 'cmd-output highlight';
+            p.textContent = '\u2192 ' + s;
+            if (insertBefore) container.insertBefore(p, insertBefore);
+            else container.appendChild(p);
+          });
+        }
+      } catch(e) {}
+    }
+  }
+
+  function initAboutEdit() {
+    var btn = document.getElementById('edit-about-btn');
+    var modal = document.getElementById('about-edit-modal');
+    var form = document.getElementById('about-edit-form');
+    var cancelBtn = document.getElementById('about-edit-cancel');
+    if (!btn || !modal || !form) return;
+
+    btn.addEventListener('click', function() {
+      var aboutText = document.getElementById('about-bio-text');
+      var ta = document.getElementById('about-edit-text');
+      if (ta && aboutText) ta.value = aboutText.textContent;
+      var specEls = document.querySelectorAll('#about-terminal-body .cmd-output.highlight');
+      var specTa = document.getElementById('about-edit-specs');
+      if (specTa) {
+        var lines = [];
+        specEls.forEach(function(el) { lines.push(el.textContent.replace(/^\u2192\s*/, '')); });
+        specTa.value = lines.join('\n');
+      }
+      modal.classList.remove('hidden');
+    });
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var ta = document.getElementById('about-edit-text');
+      if (ta) {
+        var el = document.getElementById('about-bio-text');
+        if (el) el.textContent = ta.value;
+        localStorage.setItem('portfolio_about_text', ta.value);
+      }
+      var specTa = document.getElementById('about-edit-specs');
+      if (specTa) {
+        var lines = specTa.value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+        localStorage.setItem('portfolio_about_specs', JSON.stringify(lines));
+        loadSavedAbout();
+      }
+      modal.classList.add('hidden');
+    });
+
+    if (cancelBtn) cancelBtn.addEventListener('click', function() { modal.classList.add('hidden'); });
+  }
+
+  /* =========================================================
+   *  15. PROJECT EDIT MODAL
+   * ========================================================= */
+  function openEditProject(id) {
+    var modal = document.getElementById('project-edit-modal');
+    var heading = document.getElementById('project-edit-heading');
+    var form = document.getElementById('project-edit-form');
+    var preview = document.getElementById('pe-image-preview');
+    if (!modal || !form) return;
+
+    form.reset();
+    projectImageData = null;
+    if (preview) { preview.src = ''; preview.classList.add('hidden'); }
+
+    if (id) {
+      editingProjectId = id;
+      var proj = projects.find(function(p) { return p.id === id; });
+      if (!proj) return;
+      if (heading) heading.textContent = '\u270f\ufe0f EDIT PROJECT';
+      var t = document.getElementById('pe-title'); if (t) t.value = proj.title;
+      var s = document.getElementById('pe-short'); if (s) s.value = proj.short;
+      var d = document.getElementById('pe-desc'); if (d) d.value = proj.desc;
+      var tc = document.getElementById('pe-tech'); if (tc) tc.value = proj.tech.join(', ');
+      var ft = document.getElementById('pe-features'); if (ft) ft.value = (proj.features || []).join('\n');
+      var l = document.getElementById('pe-link'); if (l) l.value = proj.link || '';
+      if (proj.img && preview) { preview.src = proj.img; preview.classList.remove('hidden'); }
+    } else {
+      editingProjectId = null;
+      if (heading) heading.textContent = '\u2795 ADD PROJECT';
+    }
+    modal.classList.remove('hidden');
+  }
+
+  function initProjectEditModal() {
+    var form = document.getElementById('project-edit-form');
+    var modal = document.getElementById('project-edit-modal');
+    var cancelBtn = document.getElementById('pe-cancel');
+    var imageInput = document.getElementById('pe-image');
+    var preview = document.getElementById('pe-image-preview');
+
+    if (imageInput) {
+      imageInput.addEventListener('change', function(e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          projectImageData = ev.target.result;
+          if (preview) { preview.src = projectImageData; preview.classList.remove('hidden'); }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var title = (document.getElementById('pe-title') || {}).value || '';
+        var short = (document.getElementById('pe-short') || {}).value || '';
+        var desc = (document.getElementById('pe-desc') || {}).value || '';
+        var techStr = (document.getElementById('pe-tech') || {}).value || '';
+        var featuresStr = (document.getElementById('pe-features') || {}).value || '';
+        var link = (document.getElementById('pe-link') || {}).value || '';
+        var tech = techStr.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+        var features = featuresStr.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
+
+        if (editingProjectId) {
+          var idx = projects.findIndex(function(p) { return p.id === editingProjectId; });
+          if (idx > -1) {
+            projects[idx].title = title;
+            projects[idx].short = short;
+            projects[idx].desc = desc;
+            projects[idx].tech = tech;
+            projects[idx].features = features;
+            projects[idx].link = link;
+            if (projectImageData) projects[idx].img = projectImageData;
+          }
+        } else {
+          projects.push({ id: 'p' + Date.now(), title: title, short: short, desc: desc, tech: tech, features: features, screenshots: [], link: link, img: projectImageData || '' });
+        }
+
+        localStorage.setItem('portfolio_projects', JSON.stringify(projects));
+        renderProjectCards();
+        if (modal) modal.classList.add('hidden');
+        form.reset();
+        projectImageData = null;
+        editingProjectId = null;
+      });
+    }
+
+    if (cancelBtn) cancelBtn.addEventListener('click', function() { if (modal) modal.classList.add('hidden'); });
+  }
+
+  /* =========================================================
+   *  16. RESUME ADD
+   * ========================================================= */
+  function initResumeAdd() {
+    var addBtn = document.getElementById('add-resume-btn');
+    var modal = document.getElementById('resume-add-modal');
+    var form = document.getElementById('resume-add-form');
+    var cancelBtn = document.getElementById('ra-cancel');
+
+    if (addBtn && modal) {
+      addBtn.addEventListener('click', function() { modal.classList.remove('hidden'); });
+    }
+
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var titleInput = document.getElementById('ra-title');
+        var fileInput = document.getElementById('ra-file');
+        if (!titleInput || !fileInput) return;
+        var file = fileInput.files[0];
+        var title = titleInput.value.trim();
+        if (!file || !title) { alert('Please provide title and file.'); return; }
+
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          resumes.push({ id: 'r' + Date.now(), title: title, data: ev.target.result, filename: file.name, localPath: '' });
+          localStorage.setItem('portfolio_resumes', JSON.stringify(resumes));
+          renderResumeCards();
+          form.reset();
+          if (modal) modal.classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if (cancelBtn) cancelBtn.addEventListener('click', function() { if (modal) modal.classList.add('hidden'); });
+  }
+
+  /* =========================================================
+   *  16. NAV SCROLL
+   * ========================================================= */
+  function initNavScroll() {
+    var navLinks = document.querySelectorAll('.nav-link');
+    if (!navLinks.length) return;
+
+    window.addEventListener('scroll', function () {
+      var scrollPos = window.scrollY + 120;
+      navLinks.forEach(function (link) {
+        var href = link.getAttribute('href');
+        if (!href || href.charAt(0) !== '#') return;
+        var section = document.querySelector(href);
+        if (!section) return;
+        if (section.offsetTop <= scrollPos && section.offsetTop + section.offsetHeight > scrollPos) {
+          navLinks.forEach(function (l) { l.classList.remove('active'); });
+          link.classList.add('active');
+        }
+      });
+    });
+  }
+
+  /* =========================================================
+   *  17. MODAL CLOSE HANDLERS
+   * ========================================================= */
+  function initModalCloseHandlers() {
+    // all .modal-close buttons
+    document.querySelectorAll('.modal-close').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var modal = btn.closest('.modal');
+        if (modal) modal.classList.add('hidden');
+      });
+    });
+
+    // all .modal-backdrop clicks
+    document.querySelectorAll('.modal-backdrop').forEach(function (bd) {
+      bd.addEventListener('click', function () {
+        var modal = bd.closest('.modal');
+        if (modal) modal.classList.add('hidden');
+      });
+    });
+
+    // specific close buttons by ID
+    var detailClose = document.getElementById('detail-close');
+    if (detailClose) {
+      detailClose.addEventListener('click', function () {
+        var modal = document.getElementById('project-detail-modal');
+        if (modal) modal.classList.add('hidden');
+      });
+    }
+  }
+
+  /* =========================================================
+   *  UTILITY
+   * ========================================================= */
+  function escHtml(str) {
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(str || ''));
+    return div.innerHTML;
+  }
+
+  /* =========================================================
+   *  BOOT — attach start-prompt click
+   * ========================================================= */
+  document.addEventListener('DOMContentLoaded', function () {
+    var startPrompt = document.getElementById('start-prompt');
+    if (startPrompt) {
+      startPrompt.addEventListener('click', startIntro);
+    }
+
+    // resize handler for matrix
+    window.addEventListener('resize', function () {
+      if (matrixCanvas && matrixRunning) {
+        matrixCanvas.width = window.innerWidth;
+        matrixCanvas.height = window.innerHeight;
+      }
+    });
+  });
+
+})();

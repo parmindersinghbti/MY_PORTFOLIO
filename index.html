@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Parminder Singh - Cyber Security Professional specializing in Penetration Testing and SOC Analysis.">
+    <title>Parminder Singh | Cyber Security Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- ========== MATRIX INTRO ========== -->
+    <div id="intro-screen">
+        <canvas id="matrix-canvas"></canvas>
+        <div id="terminal-overlay">
+            <div id="terminal-header">
+                <span class="terminal-dot red"></span>
+                <span class="terminal-dot yellow"></span>
+                <span class="terminal-dot green"></span>
+                <span class="terminal-title">root@kali:~#</span>
+            </div>
+            <div id="terminal-body">
+                <div id="terminal-output"></div>
+                <div id="terminal-cursor">_</div>
+            </div>
+        </div>
+        <div id="glitch-overlay"></div>
+        <div id="scanline"></div>
+        <div id="start-prompt">
+            <div class="start-prompt-card">
+                <div class="start-icon">▶</div>
+                <p>CLICK TO INITIALIZE</p>
+                <span class="start-sub">[ Sound Required ]</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== PORTFOLIO ========== -->
+    <div id="portfolio" class="hidden">
+        <canvas id="particle-canvas"></canvas>
+        <div class="grid-bg"></div>
+
+        <!-- Nav -->
+        <nav id="main-nav">
+            <div class="nav-logo"><span class="logo-bracket">&lt;</span><span class="logo-text">PS</span><span class="logo-bracket">/&gt;</span></div>
+            <div class="nav-links">
+                <a href="#hero" class="nav-link active">Home</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#projects" class="nav-link">Projects</a>
+                <a href="#skills" class="nav-link">Skills</a>
+                <a href="#resumes" class="nav-link">Resumes</a>
+                <a href="#contact" class="nav-link">Contact</a>
+            </div>
+            <div class="nav-right">
+                <div class="nav-status"><span class="status-dot"></span><span class="status-text">SECURE</span></div>
+                <button id="sudo-user-btn" class="sudo-btn" title="Admin Login">
+                    <span class="sudo-icon">⚡</span> SUDO USER
+                </button>
+            </div>
+        </nav>
+
+        <!-- Hero -->
+        <section id="hero">
+            <div class="hero-content">
+                <div class="hero-left">
+                    <div class="glitch-tag">&lt;identity&gt;</div>
+                    <h1 class="hero-name">
+                        <span class="name-line">PARMINDER</span>
+                        <span class="name-line accent">SINGH</span>
+                    </h1>
+                    <div class="hero-titles">
+                        <div class="title-line">
+                            <span class="title-marker">▹</span>
+                            <span id="typed-title"></span>
+                            <span class="type-cursor">|</span>
+                        </div>
+                    </div>
+                    <p class="hero-description" id="hero-bio">Motivated CSE student specializing in Cybersecurity &amp; Networking. Proficient in Python, Linux, and Penetration Testing with hands-on internship and Bug Bounty experience. Built real-world security systems including behavioral authentication, automated vulnerability scanning, and SMS fraud detection.</p>
+                    <!-- Admin: Edit Bio Button -->
+                    <button class="admin-edit-btn admin-only" id="edit-bio-btn" title="Edit Bio">✏️ EDIT BIO</button>
+                    <div class="hero-stats">
+                        <div class="stat-item"><span class="stat-icon">🛡️</span><div class="stat-info"><span class="stat-number" data-target="10">0</span>+<span class="stat-label">Systems Tested</span></div></div>
+                        <div class="stat-item"><span class="stat-icon">🔓</span><div class="stat-info"><span class="stat-number" data-target="5">0</span>+<span class="stat-label">Pentest Exercises</span></div></div>
+                        <div class="stat-item"><span class="stat-icon">📊</span><div class="stat-info"><span class="stat-number" data-target="3">0</span><span class="stat-label">Security Projects</span></div></div>
+                    </div>
+                    <div class="hero-buttons">
+                        <a href="#contact" class="btn btn-primary" id="btn-contact"><span class="btn-icon">⚡</span> Get In Touch</a>
+                        <a href="#projects" class="btn btn-secondary" id="btn-projects"><span class="btn-icon">📂</span> View Projects</a>
+                    </div>
+                    <div class="glitch-tag">&lt;/identity&gt;</div>
+                </div>
+                <div class="hero-right">
+                    <div class="profile-container">
+                        <div class="hex-frame">
+                            <div class="hex-glow"></div>
+                            <div class="hex-rotate"></div>
+                            <img src="PICTURES/FRONT/IMG-20250330-WA0027.jpg" alt="Parminder Singh" class="profile-img editable-img" id="profile-photo" data-img-id="profile">
+                            <!-- Edit overlay (shown in admin mode) -->
+                            <div class="img-edit-overlay" data-target="profile-photo">
+                                <span class="edit-icon">📷</span>
+                                <span>Change Photo</span>
+                            </div>
+                        </div>
+                        <div class="floating-badge badge-1"><span>🔒</span> PENTESTER</div>
+                        <div class="floating-badge badge-2"><span>🖥️</span> SOC ANALYST</div>
+                        <div class="floating-badge badge-3"><span>🛡️</span> CYBER SEC</div>
+                    </div>
+                </div>
+            </div>
+            <div class="scroll-indicator"><div class="scroll-line"></div><span>SCROLL DOWN</span></div>
+        </section>
+
+        <!-- About -->
+        <section id="about">
+            <div class="section-header">
+                <span class="section-tag">&lt;about&gt;</span>
+                <h2 class="section-title">WHO AM I</h2>
+                <div class="section-line"></div>
+            </div>
+            <div class="about-content">
+                <div class="about-gallery">
+                    <div class="gallery-card">
+                        <div class="card-frame">
+                            <img src="PICTURES/FRONT/IMG-20250330-WA0059.jpg" alt="Parminder Singh" class="gallery-img editable-img" id="about-photo" data-img-id="about">
+                            <div class="card-overlay"><span class="card-label">// THE DEFENDER</span></div>
+                            <!-- Edit overlay -->
+                            <div class="img-edit-overlay" data-target="about-photo">
+                                <span class="edit-icon">📷</span>
+                                <span>Change Photo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-text">
+                    <div class="terminal-block">
+                        <div class="terminal-block-header"><span>about_me.sh</span></div>
+                        <div class="terminal-block-body" id="about-terminal-body">
+                            <p><span class="cmd-prompt">$</span> cat /etc/profile</p><br>
+                            <p class="cmd-output" id="about-bio-text">B.Tech CSE student (IoT, Cybersecurity &amp; Blockchain Technology — Expected 2026). Cybersecurity Intern at Solitaire Infosys Pvt. Ltd., Mohali (Jun–Aug 2025). Executed threat detection, network scanning, and vulnerability analysis across 10+ systems. Conducted 5+ penetration testing exercises.</p><br>
+                            <p><span class="cmd-prompt">$</span> echo $SPECIALIZATIONS</p>
+                            <p class="cmd-output highlight">→ Penetration Testing &amp; Vulnerability Assessment</p>
+                            <p class="cmd-output highlight">→ Network Scanning &amp; Threat Detection</p>
+                            <p class="cmd-output highlight">→ SIEM &amp; SOC (Wazuh, Log Analysis)</p>
+                            <p class="cmd-output highlight">→ Bug Bounty Hunting</p>
+                            <p class="cmd-output highlight">→ Machine Learning for Security</p>
+                            <p class="cmd-output highlight">→ Behavioral Biometrics</p><br>
+                            <p><span class="cmd-prompt">$</span> echo $LANGUAGES</p>
+                            <p class="cmd-output">Punjabi • Hindi • English</p>
+                        </div>
+                    </div>
+                    <!-- Admin: Edit About Button -->
+                    <button class="admin-edit-btn admin-only" id="edit-about-btn" title="Edit About Section">✏️ EDIT ABOUT</button>
+                </div>
+            </div>
+            <span class="section-tag">&lt;/about&gt;</span>
+        </section>
+
+        <!-- Projects -->
+        <section id="projects">
+            <div class="section-header">
+                <span class="section-tag">&lt;projects&gt;</span>
+                <h2 class="section-title">MY PROJECTS</h2>
+                <div class="section-line"></div>
+            </div>
+            <!-- Project Cards (shown directly) -->
+            <div id="project-cards" class="project-cards"></div>
+            <span class="section-tag">&lt;/projects&gt;</span>
+        </section>
+
+        <!-- Skills -->
+        <section id="skills">
+            <div class="section-header">
+                <span class="section-tag">&lt;skills&gt;</span>
+                <h2 class="section-title">ARSENAL</h2>
+                <div class="section-line"></div>
+            </div>
+            <div class="skills-grid">
+                <div class="skill-card"><div class="skill-icon">🔍</div><h3>Nmap</h3><div class="skill-bar"><div class="skill-fill" data-level="90"></div></div></div>
+                <div class="skill-card"><div class="skill-icon">🕷️</div><h3>Wireshark</h3><div class="skill-bar"><div class="skill-fill" data-level="88"></div></div></div>
+                <div class="skill-card"><div class="skill-icon">💀</div><h3>Kali Linux</h3><div class="skill-bar"><div class="skill-fill" data-level="92"></div></div></div>
+                <div class="skill-card"><div class="skill-icon">🐍</div><h3>Python</h3><div class="skill-bar"><div class="skill-fill" data-level="85"></div></div></div>
+                <div class="skill-card"><div class="skill-icon">📊</div><h3>Wazuh SIEM</h3><div class="skill-bar"><div class="skill-fill" data-level="82"></div></div></div>
+                <div class="skill-card"><div class="skill-icon">🌐</div><h3>Networking</h3><div class="skill-bar"><div class="skill-fill" data-level="87"></div></div></div>
+                <div class="skill-card"><div class="skill-icon">🛡️</div><h3>Nessus/OpenVAS</h3><div class="skill-bar"><div class="skill-fill" data-level="80"></div></div></div>
+                <div class="skill-card"><div class="skill-icon">🔐</div><h3>Bash Scripting</h3><div class="skill-bar"><div class="skill-fill" data-level="78"></div></div></div>
+            </div>
+            <span class="section-tag">&lt;/skills&gt;</span>
+        </section>
+
+        <!-- Resumes -->
+        <section id="resumes">
+            <div class="section-header">
+                <span class="section-tag">&lt;resumes&gt;</span>
+                <h2 class="section-title">MY RESUMES</h2>
+                <div class="section-line"></div>
+            </div>
+            <p class="section-subtitle">Position-specific resumes available for download</p>
+            <div id="resume-cards" class="resume-cards"></div>
+            <!-- Admin: Add Resume Button -->
+            <div class="admin-only" style="text-align:center; margin-top:20px;">
+                <button id="add-resume-btn" class="btn btn-secondary"><span class="btn-icon">➕</span> ADD RESUME</button>
+            </div>
+            <span class="section-tag">&lt;/resumes&gt;</span>
+        </section>
+
+        <!-- Contact -->
+        <section id="contact">
+            <div class="section-header">
+                <span class="section-tag">&lt;contact&gt;</span>
+                <h2 class="section-title">ESTABLISH CONNECTION</h2>
+                <div class="section-line"></div>
+            </div>
+            <div class="contact-content">
+                <div class="contact-terminal">
+                    <p><span class="cmd-prompt">$</span> ssh parminder@portfolio</p>
+                    <p class="cmd-output">Connection established... Ready to connect.</p>
+                </div>
+                <!-- Third Photo - contact/lifestyle image -->
+                <div class="contact-photo-wrapper">
+                    <div class="contact-photo-frame">
+                        <img src="PICTURES/FRONT/me.jpg" alt="Parminder Singh" class="contact-img editable-img" id="contact-photo" data-img-id="contact">
+                        <div class="img-edit-overlay" data-target="contact-photo">
+                            <span class="edit-icon">📷</span>
+                            <span>Change Photo</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-links">
+                    <a href="mailto:Parmindersinghbti@gmail.com" class="contact-card" id="contact-email">
+                        <span class="contact-icon">📧</span>
+                        <span class="contact-label">EMAIL</span>
+                        <span class="contact-value">Parmindersinghbti@gmail.com</span>
+                    </a>
+                    <a href="tel:+918437987989" class="contact-card" id="contact-phone">
+                        <span class="contact-icon">📱</span>
+                        <span class="contact-label">PHONE</span>
+                        <span class="contact-value">+91 84379 87989</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/parminder-singh-511757346" class="contact-card" id="contact-linkedin" target="_blank">
+                        <span class="contact-icon">💼</span>
+                        <span class="contact-label">LINKEDIN</span>
+                        <span class="contact-value">linkedin.com/in/parminder-singh-511757346</span>
+                    </a>
+                    <a href="https://github.com/parmindersinghbti" class="contact-card" id="contact-github" target="_blank">
+                        <span class="contact-icon">🐙</span>
+                        <span class="contact-label">GITHUB</span>
+                        <span class="contact-value">github.com/parmindersinghbti</span>
+                    </a>
+                    <div class="contact-card">
+                        <span class="contact-icon">📍</span>
+                        <span class="contact-label">LOCATION</span>
+                        <span class="contact-value">Bathinda, Punjab, India</span>
+                    </div>
+                </div>
+            </div>
+            <span class="section-tag">&lt;/contact&gt;</span>
+        </section>
+
+        <!-- Footer -->
+        <footer id="main-footer">
+            <div class="footer-content">
+                <span class="footer-text">© 2026 PARMINDER SINGH | All Systems Secured</span>
+                <span class="footer-status"><span class="status-dot"></span> ENCRYPTED</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ========== SUDO USER LOGIN MODAL ========== -->
+    <div id="sudo-login-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content sudo-login-box">
+            <button class="modal-close" id="sudo-login-close">&times;</button>
+            <div class="sudo-login-header">
+                <div class="sudo-terminal-dots">
+                    <span class="terminal-dot red"></span>
+                    <span class="terminal-dot yellow"></span>
+                    <span class="terminal-dot green"></span>
+                </div>
+                <span class="sudo-terminal-title">sudo authenticate</span>
+            </div>
+            <div class="sudo-login-body">
+                <div class="sudo-ascii">
+<pre>
+ ╔═══════════════════════════╗
+ ║   🔒  SUDO ACCESS  🔒    ║
+ ╚═══════════════════════════╝
+</pre>
+                </div>
+                <p class="sudo-prompt-text"><span class="cmd-prompt">$</span> sudo su - admin</p>
+                <p class="sudo-prompt-sub">[sudo] password required for elevated privileges</p>
+                <form id="sudo-login-form">
+                    <div class="form-group">
+                        <label>USERNAME</label>
+                        <input type="text" id="sudo-username" placeholder="Enter username" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label>PASSWORD</label>
+                        <input type="password" id="sudo-password" placeholder="••••••••">
+                    </div>
+                    <p id="sudo-login-error" class="form-error hidden">ACCESS DENIED — Invalid credentials</p>
+                    <button type="submit" class="btn btn-primary btn-full"><span class="btn-icon">⚡</span> AUTHENTICATE</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== ACCESS RESULT POPUP ========== -->
+    <div id="access-result-popup" class="access-popup hidden">
+        <div class="access-popup-content">
+            <div class="access-popup-screen">
+                <div class="access-popup-scanline"></div>
+                <div id="access-popup-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== IMAGE CROP/PREVIEW MODAL ========== -->
+    <div id="image-crop-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content crop-modal-box">
+            <button class="modal-close" id="crop-close">&times;</button>
+            <h3 class="crop-title">📷 PREVIEW & CROP IMAGE</h3>
+            <p class="crop-subtitle">Drag to pan, scroll to zoom, then save.</p>
+            <div class="crop-workspace">
+                <div class="crop-container" id="crop-container">
+                    <img id="crop-image" src="" alt="Crop preview">
+                </div>
+            </div>
+            <div class="crop-controls">
+                <div class="crop-zoom-row">
+                    <label>ZOOM</label>
+                    <input type="range" id="crop-zoom" min="50" max="300" value="100" class="crop-slider">
+                    <span id="crop-zoom-val">100%</span>
+                </div>
+                <div class="crop-shape-row">
+                    <label>SHAPE</label>
+                    <button class="crop-shape-btn active" data-shape="circle">Circle</button>
+                    <button class="crop-shape-btn" data-shape="square">Square</button>
+                    <button class="crop-shape-btn" data-shape="wide">Wide</button>
+                </div>
+            </div>
+            <div class="crop-actions">
+                <button id="crop-cancel" class="btn btn-secondary">Cancel</button>
+                <button id="crop-save" class="btn btn-primary"><span class="btn-icon">✅</span> Save Image</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== PROJECT EDIT MODAL ========== -->
+    <div id="project-edit-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content project-edit-box">
+            <button class="modal-close" id="project-edit-close">&times;</button>
+            <h3 id="project-edit-heading">➕ ADD PROJECT</h3>
+            <form id="project-edit-form">
+                <input type="hidden" id="pe-id">
+                <div class="form-group"><label>Project Title</label><input type="text" id="pe-title" required placeholder="e.g. CyberNet Scanner"></div>
+                <div class="form-group"><label>Short Description</label><textarea id="pe-short" rows="2" required placeholder="One-line summary..."></textarea></div>
+                <div class="form-group"><label>Full Description</label><textarea id="pe-desc" rows="4" placeholder="Detailed project description..."></textarea></div>
+                <div class="form-group"><label>Tech Stack (comma separated)</label><input type="text" id="pe-tech" placeholder="Python, Nmap, etc."></div>
+                <div class="form-group"><label>Key Features (one per line)</label><textarea id="pe-features" rows="4" placeholder="90%+ anomaly detection accuracy&#10;Real-time behavioral profiling&#10;AES-256 encrypted templates"></textarea></div>
+                <div class="form-group"><label>Project Link (URL)</label><input type="url" id="pe-link" placeholder="https://github.com/..."></div>
+                <div class="form-group">
+                    <label>Project Image</label>
+                    <input type="file" id="pe-image" accept="image/*" class="file-input">
+                    <label for="pe-image" class="btn btn-secondary btn-full">📷 Upload Image</label>
+                </div>
+                <img id="pe-image-preview" class="form-img-preview hidden" alt="Preview">
+                <div class="form-actions">
+                    <button type="button" id="pe-cancel" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><span class="btn-icon">💾</span> Save Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========== PROJECT DETAIL MODAL ========== -->
+    <div id="project-detail-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content project-detail-box">
+            <button class="modal-close" id="detail-close">&times;</button>
+            <!-- Hero Image -->
+            <div class="detail-hero" id="detail-hero">
+                <img id="detail-img" class="detail-hero-img" alt="Project">
+                <div class="detail-hero-overlay"></div>
+                <div class="detail-hero-badge" id="detail-hero-badge"></div>
+            </div>
+            <!-- Content -->
+            <div class="detail-body">
+                <h3 id="detail-title" class="detail-title"></h3>
+                <div id="detail-tech" class="detail-tech"></div>
+
+                <!-- Description Section -->
+                <div class="detail-section">
+                    <div class="detail-section-header">
+                        <span class="detail-section-icon">📋</span>
+                        <span>OVERVIEW</span>
+                    </div>
+                    <p id="detail-desc" class="detail-desc"></p>
+                </div>
+
+                <!-- Features Section -->
+                <div class="detail-section" id="detail-features-section">
+                    <div class="detail-section-header">
+                        <span class="detail-section-icon">⚡</span>
+                        <span>KEY FEATURES</span>
+                    </div>
+                    <ul id="detail-features" class="detail-features"></ul>
+                </div>
+
+                <!-- Screenshots Gallery -->
+                <div class="detail-section" id="detail-screenshots-section">
+                    <div class="detail-section-header">
+                        <span class="detail-section-icon">🖼️</span>
+                        <span>SCREENSHOTS</span>
+                        <button class="btn btn-sm admin-only detail-add-ss-btn" id="detail-add-ss-btn">
+                            <span class="btn-icon">➕</span> ADD
+                        </button>
+                    </div>
+                    <div class="detail-screenshots" id="detail-screenshots"></div>
+                </div>
+
+                <!-- Actions -->
+                <div class="detail-actions">
+                    <a id="detail-link" href="#" target="_blank" class="btn btn-primary hidden">
+                        <span class="btn-icon">🔗</span> View on GitHub
+                    </a>
+                    <button class="btn btn-secondary admin-only" id="detail-edit-btn">
+                        <span class="btn-icon">✏️</span> Edit Project
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== SCREENSHOT LIGHTBOX ========== -->
+    <div id="screenshot-lightbox" class="lightbox hidden">
+        <div class="lightbox-backdrop"></div>
+        <div class="lightbox-content">
+            <button class="lightbox-close" id="lightbox-close">&times;</button>
+            <button class="lightbox-nav lightbox-prev" id="lightbox-prev">❮</button>
+            <img id="lightbox-img" class="lightbox-img" alt="Screenshot">
+            <button class="lightbox-nav lightbox-next" id="lightbox-next">❯</button>
+            <div class="lightbox-counter" id="lightbox-counter"></div>
+        </div>
+    </div>
+
+    <!-- ========== EDIT BIO MODAL ========== -->
+    <div id="bio-edit-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content bio-edit-box">
+            <button class="modal-close" id="bio-edit-close">&times;</button>
+            <h3 class="modal-heading">✏️ EDIT BIO</h3>
+            <form id="bio-edit-form">
+                <div class="form-group">
+                    <label>Hero Bio (Short Description)</label>
+                    <textarea id="bio-hero-text" rows="4" placeholder="Your hero section bio..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="bio-edit-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><span class="btn-icon">💾</span> Save Bio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========== EDIT ABOUT MODAL ========== -->
+    <div id="about-edit-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content about-edit-box">
+            <button class="modal-close" id="about-edit-close">&times;</button>
+            <h3 class="modal-heading">✏️ EDIT ABOUT</h3>
+            <form id="about-edit-form">
+                <div class="form-group">
+                    <label>About Text (Profile Paragraph)</label>
+                    <textarea id="about-edit-text" rows="5" placeholder="Your about section text..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Specializations (one per line)</label>
+                    <textarea id="about-edit-specs" rows="6" placeholder="Penetration Testing&#10;Network Scanning&#10;..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="about-edit-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><span class="btn-icon">💾</span> Save About</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========== ADD RESUME MODAL ========== -->
+    <div id="resume-add-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content resume-add-box">
+            <button class="modal-close" id="resume-add-close">&times;</button>
+            <h3 class="modal-heading">➕ ADD RESUME</h3>
+            <form id="resume-add-form">
+                <div class="form-group">
+                    <label>Resume Title</label>
+                    <input type="text" id="ra-title" required placeholder="e.g. Cybersecurity Resume">
+                </div>
+                <div class="form-group">
+                    <label>Resume File (PDF)</label>
+                    <input type="file" id="ra-file" accept=".pdf" class="file-input">
+                    <label for="ra-file" class="btn btn-secondary btn-full">📄 Upload PDF</label>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="ra-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><span class="btn-icon">💾</span> Save Resume</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========== ADMIN MODE INDICATOR ========== -->
+    <div id="admin-mode-bar" class="admin-bar hidden">
+        <div class="admin-bar-content">
+            <span class="admin-bar-icon">⚡</span>
+            <span class="admin-bar-text">ADMIN MODE ACTIVE — Click any 📷 to change images, ✏️ to edit content</span>
+            <button id="admin-logout-btn" class="btn btn-sm btn-danger">🔒 LOGOUT</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
