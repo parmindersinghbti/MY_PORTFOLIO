@@ -1098,7 +1098,20 @@
   /* =========================================================
    *  12. IMAGE CROP/PREVIEW SYSTEM
    * ========================================================= */
-  var cropState = { targetImgId: null, imgData: null, zoom: 100, offsetX: 0, offsetY: 0, dragging: false, startX: 0, startY: 0, shape: 'circle' };
+  var cropState = {
+    targetImgId: null,
+    imgData: null,
+    zoom: 100,
+    offsetX: 0,
+    offsetY: 0,
+    dragging: false,
+    startX: 0,
+    startY: 0,
+    shape: 'circle',
+    baseScale: 1,       // scale to fit image into container (cover)
+    naturalW: 0,
+    naturalH: 0
+  };
 
   function initImageCrop() {
     var container = document.getElementById('crop-container');
@@ -1120,6 +1133,11 @@
           container.classList.remove('square', 'wide');
           if (cropState.shape !== 'circle') container.classList.add(cropState.shape);
         }
+        // Recalculate base scale for new container dimensions
+        recalcBaseScale();
+        cropState.offsetX = 0;
+        cropState.offsetY = 0;
+        applyCropTransform();
       });
     });
 
@@ -1131,18 +1149,40 @@
       });
     }
 
-    // Drag to pan
+    // Drag to pan (mouse)
     if (container) {
       container.addEventListener('mousedown', function (e) {
-        cropState.dragging = true; cropState.startX = e.clientX - cropState.offsetX; cropState.startY = e.clientY - cropState.offsetY;
+        cropState.dragging = true;
+        cropState.startX = e.clientX - cropState.offsetX;
+        cropState.startY = e.clientY - cropState.offsetY;
         e.preventDefault();
       });
       window.addEventListener('mousemove', function (e) {
         if (!cropState.dragging) return;
-        cropState.offsetX = e.clientX - cropState.startX; cropState.offsetY = e.clientY - cropState.startY;
+        cropState.offsetX = e.clientX - cropState.startX;
+        cropState.offsetY = e.clientY - cropState.startY;
         applyCropTransform();
       });
       window.addEventListener('mouseup', function () { cropState.dragging = false; });
+
+      // Touch support for mobile
+      container.addEventListener('touchstart', function (e) {
+        if (e.touches.length === 1) {
+          cropState.dragging = true;
+          cropState.startX = e.touches[0].clientX - cropState.offsetX;
+          cropState.startY = e.touches[0].clientY - cropState.offsetY;
+          e.preventDefault();
+        }
+      }, { passive: false });
+      window.addEventListener('touchmove', function (e) {
+        if (!cropState.dragging || e.touches.length !== 1) return;
+        cropState.offsetX = e.touches[0].clientX - cropState.startX;
+        cropState.offsetY = e.touches[0].clientY - cropState.startY;
+        applyCropTransform();
+      });
+      window.addEventListener('touchend', function () { cropState.dragging = false; });
+
+      // Scroll to zoom
       container.addEventListener('wheel', function (e) {
         e.preventDefault();
         cropState.zoom = Math.max(50, Math.min(300, cropState.zoom + (e.deltaY < 0 ? 10 : -10)));
@@ -1156,16 +1196,34 @@
       saveBtn.addEventListener('click', function () {
         var canvas = document.createElement('canvas');
         var ctx = canvas.getContext('2d');
-        var size = cropState.shape === 'wide' ? { w: 400, h: 220 } : { w: 300, h: 300 };
-        canvas.width = size.w; canvas.height = size.h;
-        var img = new Image(); img.src = cropState.imgData;
+        var containerEl = document.getElementById('crop-container');
+        var contW = containerEl ? containerEl.offsetWidth : 300;
+        var contH = containerEl ? containerEl.offsetHeight : 300;
+
+        // Output canvas matches container dimensions
+        canvas.width = contW;
+        canvas.height = contH;
+
+        var img = new Image();
+        img.src = cropState.imgData;
         img.onload = function () {
-          var scale = cropState.zoom / 100;
-          var iw = img.width * scale, ih = img.height * scale;
-          var dx = (size.w - iw) / 2 + cropState.offsetX;
-          var dy = (size.h - ih) / 2 + cropState.offsetY;
-          ctx.drawImage(img, dx, dy, iw, ih);
-          var result = canvas.toDataURL('image/jpeg', 0.9);
+          var totalScale = cropState.baseScale * (cropState.zoom / 100);
+          var drawW = img.naturalWidth * totalScale;
+          var drawH = img.naturalHeight * totalScale;
+          // Center the image, then apply offset
+          var dx = (contW - drawW) / 2 + cropState.offsetX;
+          var dy = (contH - drawH) / 2 + cropState.offsetY;
+
+          // For circle shape, clip to circle
+          if (cropState.shape === 'circle') {
+            ctx.beginPath();
+            ctx.arc(contW / 2, contH / 2, Math.min(contW, contH) / 2, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+          }
+
+          ctx.drawImage(img, dx, dy, drawW, drawH);
+          var result = canvas.toDataURL('image/jpeg', 0.92);
           var target = document.getElementById(cropState.targetImgId);
           if (target) target.src = result;
           if (cropState.targetImgId === 'profile-photo') localStorage.setItem('portfolio_dp', result);
@@ -1181,11 +1239,24 @@
     if (closeBtn) closeBtn.addEventListener('click', closeCrop);
   }
 
+  function recalcBaseScale() {
+    var container = document.getElementById('crop-container');
+    if (!container || !cropState.naturalW || !cropState.naturalH) return;
+    var contW = container.offsetWidth;
+    var contH = container.offsetHeight;
+    // "Cover" mode: scale so image fully covers the container
+    cropState.baseScale = Math.max(contW / cropState.naturalW, contH / cropState.naturalH);
+  }
+
   function applyCropTransform() {
     var cropImg = document.getElementById('crop-image');
-    if (!cropImg) return;
-    var scale = cropState.zoom / 100;
-    cropImg.style.transform = 'translate(calc(-50% + ' + cropState.offsetX + 'px), calc(-50% + ' + cropState.offsetY + 'px)) scale(' + scale + ')';
+    if (!cropImg || !cropState.naturalW) return;
+    var totalScale = cropState.baseScale * (cropState.zoom / 100);
+    var displayW = cropState.naturalW * totalScale;
+    var displayH = cropState.naturalH * totalScale;
+    cropImg.style.width = displayW + 'px';
+    cropImg.style.height = displayH + 'px';
+    cropImg.style.transform = 'translate(calc(-50% + ' + cropState.offsetX + 'px), calc(-50% + ' + cropState.offsetY + 'px))';
   }
 
   function openCropModal(targetImgId, file) {
@@ -1197,7 +1268,9 @@
     if (!modal || !cropImg) return;
 
     cropState.targetImgId = targetImgId;
-    cropState.zoom = 100; cropState.offsetX = 0; cropState.offsetY = 0;
+    cropState.zoom = 100;
+    cropState.offsetX = 0;
+    cropState.offsetY = 0;
     if (zoomSlider) zoomSlider.value = 100;
     if (zoomVal) zoomVal.textContent = '100%';
     if (container) { container.classList.remove('square', 'wide'); }
@@ -1209,9 +1282,21 @@
     var reader = new FileReader();
     reader.onload = function (ev) {
       cropState.imgData = ev.target.result;
-      cropImg.src = cropState.imgData;
-      applyCropTransform();
-      modal.classList.remove('hidden');
+      // Load the image to get natural dimensions before displaying
+      var tempImg = new Image();
+      tempImg.onload = function () {
+        cropState.naturalW = tempImg.naturalWidth;
+        cropState.naturalH = tempImg.naturalHeight;
+        cropImg.src = cropState.imgData;
+        // Show the modal first so container has dimensions
+        modal.classList.remove('hidden');
+        // Use rAF to ensure layout is computed
+        requestAnimationFrame(function () {
+          recalcBaseScale();
+          applyCropTransform();
+        });
+      };
+      tempImg.src = cropState.imgData;
     };
     reader.readAsDataURL(file);
   }
