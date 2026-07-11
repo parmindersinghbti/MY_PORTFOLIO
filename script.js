@@ -178,13 +178,13 @@
 
     columns.forEach(function (col) {
       var ch = getRandomChar();
-      var green = Math.floor(200 * col.brightness + 55);
-      matrixCtx.fillStyle = 'rgba(0, ' + green + ', 65, ' + col.brightness + ')';
+      var red = Math.floor(200 * col.brightness + 55);
+      matrixCtx.fillStyle = 'rgba(' + red + ', ' + Math.floor(30 * col.brightness) + ', ' + Math.floor(60 * col.brightness) + ', ' + col.brightness + ')';
       matrixCtx.font = col.fontSize + 'px monospace';
       matrixCtx.fillText(ch, col.x, col.y);
 
       // brighter head
-      matrixCtx.fillStyle = 'rgba(180, 255, 180, ' + (col.brightness * 0.9) + ')';
+      matrixCtx.fillStyle = 'rgba(255, 120, 150, ' + (col.brightness * 0.9) + ')';
       matrixCtx.fillText(ch, col.x, col.y);
 
       col.y += col.speed * col.fontSize * 0.6;
@@ -336,7 +336,6 @@
     initParticles();
     initTypingAnimation();
     initCounters();
-    initSkillBars();
     initScrollAnimations();
     loadSavedImages();
     loadProjects();
@@ -353,6 +352,9 @@
     initResumeAdd();
     initModalCloseHandlers();
     initLightbox();
+    initMobileNav();
+    initMouseGlow();
+    initEventGallery();
   }
 
   /* =========================================================
@@ -378,9 +380,9 @@
       particles.push({
         x: Math.random() * particleCanvas.width,
         y: Math.random() * particleCanvas.height,
-        vx: (Math.random() - 0.5) * 0.8,
-        vy: (Math.random() - 0.5) * 0.8,
-        r: 1.5 + Math.random() * 1.5
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: (Math.random() - 0.5) * 0.6,
+        r: 1.2 + Math.random() * 1.2
       });
     }
 
@@ -395,7 +397,7 @@
 
         particleCtx.beginPath();
         particleCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        particleCtx.fillStyle = 'rgba(0, 255, 65, 0.6)';
+        particleCtx.fillStyle = 'rgba(255, 45, 85, 0.4)';
         particleCtx.fill();
 
         for (var j = i + 1; j < particles.length; j++) {
@@ -403,11 +405,11 @@
           var dx = p.x - q.x;
           var dy = p.y - q.y;
           var dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 120) {
+          if (dist < 140) {
             particleCtx.beginPath();
             particleCtx.moveTo(p.x, p.y);
             particleCtx.lineTo(q.x, q.y);
-            particleCtx.strokeStyle = 'rgba(0, 255, 65, ' + (1 - dist / 120) * 0.3 + ')';
+            particleCtx.strokeStyle = 'rgba(255, 45, 85, ' + (1 - dist / 140) * 0.2 + ')';
             particleCtx.lineWidth = 0.5;
             particleCtx.stroke();
           }
@@ -536,13 +538,22 @@
     {
       id: 'p1',
       title: 'Keystroke Dynamics Authentication',
-      short: 'Behavioral security layer using typing rhythm analysis with 90%+ anomaly detection accuracy.',
-      desc: 'Built a passive, zero-interaction security layer for servers and enterprise endpoints that continuously profiles each user\u2019s typing rhythm, dwell time, and flight time. Creates a per-user behavioral baseline and flags or blocks sessions with deviating patterns \u2014 defending against credential theft and insider threats.',
+      short: 'Behavioral security layer using typing rhythm analysis with 90%+ anomaly detection accuracy. Patent Filed.',
+      desc: 'Built a passive, zero-interaction security layer for servers and enterprise endpoints that continuously profiles each user\u2019s typing rhythm, dwell time, and flight time. Creates a per-user behavioral baseline and flags or blocks sessions with deviating patterns \u2014 defending against credential theft and insider threats. This project has been filed for a patent recognizing its innovative approach to behavioral biometric authentication.',
       tech: ['Python', 'ML', 'Isolation Forest', 'AES-256'],
-      features: ['90%+ anomaly detection accuracy', 'Per-user behavioral baseline profiling', 'AES-256 encrypted biometric templates', 'Adaptive drift detection & re-enrollment', 'Real-time session monitoring'],
+      features: ['90%+ anomaly detection accuracy', 'Per-user behavioral baseline profiling', 'AES-256 encrypted biometric templates', 'Adaptive drift detection & re-enrollment', 'Real-time session monitoring', 'Patent Filed \u2014 Innovative behavioral authentication'],
+      patentFiled: true,
       screenshots: [],
+      howItWorks: [
+        { img: 'PICTURES/KEYSTRock/1 main page .png', caption: 'Main Dashboard', desc: 'The landing interface of the Keystroke Dynamics system — providing access to enrollment, testing, and model training modules.' },
+        { img: 'PICTURES/KEYSTRock/2 capture .png', caption: 'Typing Capture', desc: 'User types a passphrase while the system captures keystroke timing data including dwell time, flight time, and typing rhythm patterns.' },
+        { img: 'PICTURES/KEYSTRock/3 captured .png', caption: 'Data Captured', desc: 'Raw biometric data successfully captured — keystroke features extracted and stored for baseline profiling.' },
+        { img: 'PICTURES/KEYSTRock/4 model train .png', caption: 'Model Training', desc: 'Isolation Forest ML model trains on the captured behavioral data to build a unique per-user authentication baseline.' },
+        { img: 'PICTURES/KEYSTRock/5 Wrong .png', caption: 'Authentication Failed', desc: 'When typing patterns deviate from the baseline — the system detects anomalous behavior and denies access.' },
+        { img: 'PICTURES/KEYSTRock/6 RIGHT .png', caption: 'Authentication Passed', desc: 'Typing patterns match the enrolled baseline — identity verified successfully through behavioral biometrics.' }
+      ],
       link: 'https://github.com/parmindersinghbti',
-      img: ''
+      img: 'PICTURES/KEYSTRock/1 main page .png'
     },
     {
       id: 'p2',
@@ -583,18 +594,18 @@
 
     var lines = granted
       ? [
-          { text: '> Verifying credentials...', cls: '' },
-          { text: '> Authentication successful', cls: '' },
-          { text: '> Elevating privileges to root...', cls: '' },
-          { text: '> [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588] 100%', cls: '' },
-          { text: '> ACCESS GRANTED', cls: 'success' }
-        ]
+        { text: '> Verifying credentials...', cls: '' },
+        { text: '> Authentication successful', cls: '' },
+        { text: '> Elevating privileges to root...', cls: '' },
+        { text: '> [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588] 100%', cls: '' },
+        { text: '> ACCESS GRANTED', cls: 'success' }
+      ]
       : [
-          { text: '> Verifying credentials...', cls: '' },
-          { text: '> Authentication failed', cls: '' },
-          { text: '> [ERROR] Invalid username or password', cls: '' },
-          { text: '> ACCESS DENIED', cls: 'failed' }
-        ];
+        { text: '> Verifying credentials...', cls: '' },
+        { text: '> Authentication failed', cls: '' },
+        { text: '> [ERROR] Invalid username or password', cls: '' },
+        { text: '> ACCESS DENIED', cls: 'failed' }
+      ];
 
     var lineIdx = 0;
     function typeLine() {
@@ -652,10 +663,20 @@
 
       var html = '';
       if (proj.img) {
+        html += '<div class="project-card-img-wrap">';
         html += '<img src="' + escHtml(proj.img) + '" alt="' + escHtml(proj.title) + '" class="project-card-img">';
+        if (proj.patentFiled) {
+          html += '<div class="patent-badge-card"><span class="patent-icon">📜</span> PATENT FILED</div>';
+        }
+        html += '</div>';
+      } else if (proj.patentFiled) {
+        html += '<div class="project-card-img-wrap no-img"><div class="patent-badge-card"><span class="patent-icon">📜</span> PATENT FILED</div></div>';
       }
       html += '<div class="project-card-body">';
       html += '<h3>' + escHtml(proj.title) + '</h3>';
+      if (proj.patentFiled) {
+        html += '<div class="patent-inline-badge"><span>📜</span> Patent Filed</div>';
+      }
       html += '<div class="project-card-tech">';
       proj.tech.forEach(function (t) {
         html += '<span class="tech-tag">' + escHtml(t) + '</span>';
@@ -675,12 +696,12 @@
         openProjectDetail(proj);
       });
       var editBtn = card.querySelector('.proj-edit-btn');
-      if (editBtn) editBtn.addEventListener('click', function(e) { e.stopPropagation(); openEditProject(proj.id); });
+      if (editBtn) editBtn.addEventListener('click', function (e) { e.stopPropagation(); openEditProject(proj.id); });
       var delBtn = card.querySelector('.proj-del-btn');
-      if (delBtn) delBtn.addEventListener('click', function(e) {
+      if (delBtn) delBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         if (confirm('Delete "' + proj.title + '"?')) {
-          projects = projects.filter(function(p) { return p.id !== proj.id; });
+          projects = projects.filter(function (p) { return p.id !== proj.id; });
           localStorage.setItem('portfolio_projects', JSON.stringify(projects));
           renderProjectCards();
         }
@@ -692,7 +713,7 @@
     var addCard = document.createElement('div');
     addCard.classList.add('project-card-add');
     addCard.innerHTML = '<span class="add-icon">+</span><span>ADD PROJECT</span>';
-    addCard.addEventListener('click', function() { openEditProject(null); });
+    addCard.addEventListener('click', function () { openEditProject(null); });
     container.appendChild(addCard);
   }
 
@@ -743,6 +764,17 @@
     // Title
     if (detailTitle) detailTitle.textContent = proj.title;
 
+    // Patent badge in detail
+    var existingPatentBadge = document.getElementById('detail-patent-badge');
+    if (existingPatentBadge) existingPatentBadge.remove();
+    if (proj.patentFiled && detailTitle) {
+      var patentBadge = document.createElement('div');
+      patentBadge.id = 'detail-patent-badge';
+      patentBadge.className = 'detail-patent-badge';
+      patentBadge.innerHTML = '<span class="patent-glow-icon">📜</span><span>PATENT FILED</span>';
+      detailTitle.insertAdjacentElement('afterend', patentBadge);
+    }
+
     // Tech tags
     if (detailTech) {
       detailTech.innerHTML = '';
@@ -756,6 +788,63 @@
 
     // Description
     if (detailDesc) detailDesc.textContent = proj.desc || 'No description available.';
+
+    // How It Works flow section
+    var existingHIW = document.getElementById('detail-how-it-works');
+    if (existingHIW) existingHIW.remove();
+    var howItWorks = proj.howItWorks || [];
+    if (howItWorks.length > 0) {
+      var hiwSection = document.createElement('div');
+      hiwSection.className = 'detail-section';
+      hiwSection.id = 'detail-how-it-works';
+      var hiwHeader = document.createElement('div');
+      hiwHeader.className = 'detail-section-header';
+      hiwHeader.innerHTML = '<span class="detail-section-icon">🔄</span><span>HOW IT WORKS</span>';
+      hiwSection.appendChild(hiwHeader);
+
+      var flowContainer = document.createElement('div');
+      flowContainer.className = 'hiw-flow';
+
+      howItWorks.forEach(function (step, idx) {
+        var stepEl = document.createElement('div');
+        stepEl.className = 'hiw-step';
+        stepEl.innerHTML =
+          '<div class="hiw-step-number"><span>' + (idx + 1) + '</span></div>' +
+          '<div class="hiw-step-img-wrap">' +
+            '<img src="' + escHtml(step.img) + '" alt="' + escHtml(step.caption) + '" class="hiw-step-img">' +
+          '</div>' +
+          '<div class="hiw-step-info">' +
+            '<h4 class="hiw-step-caption">' + escHtml(step.caption) + '</h4>' +
+            '<p class="hiw-step-desc">' + escHtml(step.desc) + '</p>' +
+          '</div>';
+
+        // Clicking the image opens lightbox
+        stepEl.querySelector('.hiw-step-img').addEventListener('click', (function (i) {
+          return function () {
+            var imgs = howItWorks.map(function (s) { return s.img; });
+            openLightbox(imgs, i);
+          };
+        })(idx));
+
+        flowContainer.appendChild(stepEl);
+
+        // Add connector arrow between steps
+        if (idx < howItWorks.length - 1) {
+          var connector = document.createElement('div');
+          connector.className = 'hiw-connector';
+          connector.innerHTML = '<div class="hiw-connector-line"></div><div class="hiw-connector-arrow">▼</div>';
+          flowContainer.appendChild(connector);
+        }
+      });
+
+      hiwSection.appendChild(flowContainer);
+
+      // Insert after description section, before features
+      var detailFeaturesSection2 = document.getElementById('detail-features-section');
+      if (detailFeaturesSection2 && detailFeaturesSection2.parentNode) {
+        detailFeaturesSection2.parentNode.insertBefore(hiwSection, detailFeaturesSection2);
+      }
+    }
 
     // Features
     var features = proj.features || [];
@@ -1334,14 +1423,14 @@
     var cancelBtn = document.getElementById('bio-edit-cancel');
     if (!btn || !modal || !form) return;
 
-    btn.addEventListener('click', function() {
+    btn.addEventListener('click', function () {
       var current = document.getElementById('hero-bio');
       var ta = document.getElementById('bio-hero-text');
       if (ta && current) ta.value = current.textContent;
       modal.classList.remove('hidden');
     });
 
-    form.addEventListener('submit', function(e) {
+    form.addEventListener('submit', function (e) {
       e.preventDefault();
       var ta = document.getElementById('bio-hero-text');
       if (ta) {
@@ -1352,7 +1441,7 @@
       modal.classList.add('hidden');
     });
 
-    if (cancelBtn) cancelBtn.addEventListener('click', function() { modal.classList.add('hidden'); });
+    if (cancelBtn) cancelBtn.addEventListener('click', function () { modal.classList.add('hidden'); });
   }
 
   /* =========================================================
@@ -1371,9 +1460,9 @@
         var container = document.getElementById('about-terminal-body');
         if (container) {
           var specEls = container.querySelectorAll('.cmd-output.highlight');
-          specEls.forEach(function(el) { el.remove(); });
+          specEls.forEach(function (el) { el.remove(); });
           var insertBefore = container.querySelector('p:last-of-type');
-          arr.forEach(function(s) {
+          arr.forEach(function (s) {
             var p = document.createElement('p');
             p.className = 'cmd-output highlight';
             p.textContent = '\u2192 ' + s;
@@ -1381,7 +1470,7 @@
             else container.appendChild(p);
           });
         }
-      } catch(e) {}
+      } catch (e) { }
     }
   }
 
@@ -1392,7 +1481,7 @@
     var cancelBtn = document.getElementById('about-edit-cancel');
     if (!btn || !modal || !form) return;
 
-    btn.addEventListener('click', function() {
+    btn.addEventListener('click', function () {
       var aboutText = document.getElementById('about-bio-text');
       var ta = document.getElementById('about-edit-text');
       if (ta && aboutText) ta.value = aboutText.textContent;
@@ -1400,13 +1489,13 @@
       var specTa = document.getElementById('about-edit-specs');
       if (specTa) {
         var lines = [];
-        specEls.forEach(function(el) { lines.push(el.textContent.replace(/^\u2192\s*/, '')); });
+        specEls.forEach(function (el) { lines.push(el.textContent.replace(/^\u2192\s*/, '')); });
         specTa.value = lines.join('\n');
       }
       modal.classList.remove('hidden');
     });
 
-    form.addEventListener('submit', function(e) {
+    form.addEventListener('submit', function (e) {
       e.preventDefault();
       var ta = document.getElementById('about-edit-text');
       if (ta) {
@@ -1416,14 +1505,14 @@
       }
       var specTa = document.getElementById('about-edit-specs');
       if (specTa) {
-        var lines = specTa.value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+        var lines = specTa.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
         localStorage.setItem('portfolio_about_specs', JSON.stringify(lines));
         loadSavedAbout();
       }
       modal.classList.add('hidden');
     });
 
-    if (cancelBtn) cancelBtn.addEventListener('click', function() { modal.classList.add('hidden'); });
+    if (cancelBtn) cancelBtn.addEventListener('click', function () { modal.classList.add('hidden'); });
   }
 
   /* =========================================================
@@ -1442,7 +1531,7 @@
 
     if (id) {
       editingProjectId = id;
-      var proj = projects.find(function(p) { return p.id === id; });
+      var proj = projects.find(function (p) { return p.id === id; });
       if (!proj) return;
       if (heading) heading.textContent = '\u270f\ufe0f EDIT PROJECT';
       var t = document.getElementById('pe-title'); if (t) t.value = proj.title;
@@ -1467,11 +1556,11 @@
     var preview = document.getElementById('pe-image-preview');
 
     if (imageInput) {
-      imageInput.addEventListener('change', function(e) {
+      imageInput.addEventListener('change', function (e) {
         var file = e.target.files[0];
         if (!file) return;
         var reader = new FileReader();
-        reader.onload = function(ev) {
+        reader.onload = function (ev) {
           projectImageData = ev.target.result;
           if (preview) { preview.src = projectImageData; preview.classList.remove('hidden'); }
         };
@@ -1480,7 +1569,7 @@
     }
 
     if (form) {
-      form.addEventListener('submit', function(e) {
+      form.addEventListener('submit', function (e) {
         e.preventDefault();
         var title = (document.getElementById('pe-title') || {}).value || '';
         var short = (document.getElementById('pe-short') || {}).value || '';
@@ -1488,11 +1577,11 @@
         var techStr = (document.getElementById('pe-tech') || {}).value || '';
         var featuresStr = (document.getElementById('pe-features') || {}).value || '';
         var link = (document.getElementById('pe-link') || {}).value || '';
-        var tech = techStr.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
-        var features = featuresStr.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
+        var tech = techStr.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        var features = featuresStr.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
 
         if (editingProjectId) {
-          var idx = projects.findIndex(function(p) { return p.id === editingProjectId; });
+          var idx = projects.findIndex(function (p) { return p.id === editingProjectId; });
           if (idx > -1) {
             projects[idx].title = title;
             projects[idx].short = short;
@@ -1515,7 +1604,7 @@
       });
     }
 
-    if (cancelBtn) cancelBtn.addEventListener('click', function() { if (modal) modal.classList.add('hidden'); });
+    if (cancelBtn) cancelBtn.addEventListener('click', function () { if (modal) modal.classList.add('hidden'); });
   }
 
   /* =========================================================
@@ -1528,11 +1617,11 @@
     var cancelBtn = document.getElementById('ra-cancel');
 
     if (addBtn && modal) {
-      addBtn.addEventListener('click', function() { modal.classList.remove('hidden'); });
+      addBtn.addEventListener('click', function () { modal.classList.remove('hidden'); });
     }
 
     if (form) {
-      form.addEventListener('submit', function(e) {
+      form.addEventListener('submit', function (e) {
         e.preventDefault();
         var titleInput = document.getElementById('ra-title');
         var fileInput = document.getElementById('ra-file');
@@ -1542,7 +1631,7 @@
         if (!file || !title) { alert('Please provide title and file.'); return; }
 
         var reader = new FileReader();
-        reader.onload = function(ev) {
+        reader.onload = function (ev) {
           resumes.push({ id: 'r' + Date.now(), title: title, data: ev.target.result, filename: file.name, localPath: '' });
           localStorage.setItem('portfolio_resumes', JSON.stringify(resumes));
           renderResumeCards();
@@ -1553,7 +1642,7 @@
       });
     }
 
-    if (cancelBtn) cancelBtn.addEventListener('click', function() { if (modal) modal.classList.add('hidden'); });
+    if (cancelBtn) cancelBtn.addEventListener('click', function () { if (modal) modal.classList.add('hidden'); });
   }
 
   /* =========================================================
@@ -1618,6 +1707,88 @@
   }
 
   /* =========================================================
+   *  MOBILE NAVIGATION
+   * ========================================================= */
+  function initMobileNav() {
+    var menuBtn = document.getElementById('mobile-menu-btn');
+    var overlay = document.getElementById('mobile-nav-overlay');
+    if (!menuBtn || !overlay) return;
+
+    var mobileLinks = overlay.querySelectorAll('.mobile-nav-link');
+
+    function openMenu() {
+      menuBtn.classList.add('active');
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMenu() {
+      menuBtn.classList.remove('active');
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    menuBtn.addEventListener('click', function () {
+      if (overlay.classList.contains('open')) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
+    });
+
+    mobileLinks.forEach(function (link) {
+      link.addEventListener('click', function () {
+        closeMenu();
+        // Update active state
+        mobileLinks.forEach(function (l) { l.classList.remove('active'); });
+        link.classList.add('active');
+      });
+    });
+
+    // Sync mobile nav active state with scroll
+    window.addEventListener('scroll', function () {
+      var scrollPos = window.scrollY + 120;
+      mobileLinks.forEach(function (link) {
+        var href = link.getAttribute('href');
+        if (!href || href.charAt(0) !== '#') return;
+        var section = document.querySelector(href);
+        if (!section) return;
+        if (section.offsetTop <= scrollPos && section.offsetTop + section.offsetHeight > scrollPos) {
+          mobileLinks.forEach(function (l) { l.classList.remove('active'); });
+          link.classList.add('active');
+        }
+      });
+    });
+  }
+
+  /* =========================================================
+   *  MOUSE GLOW EFFECT
+   * ========================================================= */
+  function initMouseGlow() {
+    if (window.innerWidth < 768) return;
+    var glow = document.createElement('div');
+    glow.classList.add('mouse-glow');
+    document.body.appendChild(glow);
+
+    var mouseX = 0, mouseY = 0;
+    var glowX = 0, glowY = 0;
+
+    document.addEventListener('mousemove', function (e) {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
+
+    function animate() {
+      glowX += (mouseX - glowX) * 0.08;
+      glowY += (mouseY - glowY) * 0.08;
+      glow.style.left = glowX + 'px';
+      glow.style.top = glowY + 'px';
+      requestAnimationFrame(animate);
+    }
+    animate();
+  }
+
+  /* =========================================================
    *  BOOT — attach start-prompt click
    * ========================================================= */
   document.addEventListener('DOMContentLoaded', function () {
@@ -1634,5 +1805,476 @@
       }
     });
   });
+
+  /* =========================================================
+   *  AI CHATBOT — Parminder Singh's Personal AI Assistant
+   * ========================================================= */
+
+  // Knowledge base about Parminder Singh
+  var chatbotKnowledge = {
+    identity: {
+      name: 'Parminder Singh',
+      title: 'Cyber Security Professional',
+      roles: ['Penetration Tester', 'SOC Analyst', 'Ethical Hacker', 'Threat Hunter'],
+      location: 'Bathinda, Punjab, India',
+      summary: 'Parminder Singh is a motivated CSE student specializing in Cybersecurity & Networking. He is proficient in Python, Linux, and Penetration Testing with hands-on internship and Bug Bounty experience. He has built real-world security systems including behavioral authentication, automated vulnerability scanning, and SMS fraud detection.'
+    },
+    education: {
+      degree: 'B.Tech in Computer Science & Engineering',
+      specialization: 'IoT, Cybersecurity & Blockchain Technology',
+      expectedGraduation: '2026',
+      highlights: [
+        'Specializing in IoT, Cybersecurity & Blockchain Technology',
+        'Strong foundation in networking, operating systems, and security concepts',
+        'Active participant in CTF competitions and cybersecurity labs',
+        'Hands-on experience with real-world security projects during studies'
+      ]
+    },
+    experience: {
+      internship: {
+        role: 'Cybersecurity Intern',
+        company: 'Solitaire Infosys Pvt. Ltd.',
+        location: 'Mohali',
+        duration: 'Jun–Aug 2025',
+        highlights: [
+          'Executed threat detection across 10+ systems',
+          'Performed network scanning and vulnerability analysis',
+          'Conducted 5+ penetration testing exercises',
+          'Worked on real-world security infrastructure'
+        ]
+      },
+      bugBounty: 'Active Bug Bounty Hunter with practical experience in finding and reporting vulnerabilities'
+    },
+    skills: {
+      tools: ['Nmap', 'Wireshark', 'Kali Linux', 'Wazuh SIEM', 'Nessus', 'OpenVAS', 'Nikto', 'Nuclei', 'Metasploit'],
+      programming: ['Python', 'Bash Scripting'],
+      domains: [
+        'Penetration Testing & Vulnerability Assessment',
+        'Network Scanning & Threat Detection',
+        'SIEM & SOC (Wazuh, Log Analysis)',
+        'Bug Bounty Hunting',
+        'Machine Learning for Security',
+        'Behavioral Biometrics'
+      ],
+      proficiencyHighlights: [
+        { skill: 'Kali Linux', level: '92%' },
+        { skill: 'Nmap', level: '90%' },
+        { skill: 'Wireshark', level: '88%' },
+        { skill: 'Networking', level: '87%' },
+        { skill: 'Python', level: '85%' },
+        { skill: 'Wazuh SIEM', level: '82%' },
+        { skill: 'Nessus/OpenVAS', level: '80%' },
+        { skill: 'Bash Scripting', level: '78%' }
+      ]
+    },
+    projects: [
+      {
+        name: 'Keystroke Dynamics Authentication',
+        description: 'A passive, zero-interaction behavioral security layer that profiles typing rhythm, dwell time, and flight time. Achieves 90%+ anomaly detection accuracy and uses AES-256 encrypted biometric templates. Patent Filed for this innovative approach.',
+        tech: ['Python', 'Machine Learning', 'Isolation Forest', 'AES-256'],
+        patentFiled: true
+      },
+      {
+        name: 'CyberNet Scanner',
+        description: 'Unified 5 security tools (Nmap, Nessus, OpenVAS, Nikto, Nuclei) into one automated pipeline. Features real-time alerting, intelligent hardening suggestions, and cut manual reporting time by 60%.',
+        tech: ['Python', 'Nmap', 'Nessus', 'Nikto', 'Nuclei', 'OpenVAS']
+      },
+      {
+        name: 'SMS Kavach',
+        description: 'Android app that detects and auto-deletes fraudulent SMS messages using ML and NLP. Trained on labeled real/spam data for real-time classification and anti-phishing protection.',
+        tech: ['Python', 'ML', 'NLP', 'scikit-learn', 'Android']
+      }
+    ],
+    contact: {
+      email: 'Parmindersinghbti@gmail.com',
+      phone: '+91 84379 87989',
+      linkedin: 'linkedin.com/in/parminder-singh-511757346',
+      github: 'github.com/parmindersinghbti',
+      location: 'Bathinda, Punjab, India'
+    },
+    languages: ['Punjabi', 'Hindi', 'English'],
+    stats: {
+      systemsTested: '10+',
+      pentestExercises: '5+',
+      securityProjects: '3'
+    }
+  };
+
+  // Intent matching patterns
+  var chatbotIntents = [
+    {
+      patterns: ['who is', 'about parminder', 'tell me about', 'introduce', 'who are you', 'about you', 'about him', 'parminder singh', 'who is he', 'yourself', 'about yourself'],
+      response: function () {
+        return '👋 <strong>Parminder Singh</strong> is a ' + chatbotKnowledge.identity.title + ' based in <strong>' + chatbotKnowledge.identity.location + '</strong>.\n\n' +
+          chatbotKnowledge.identity.summary + '\n\n' +
+          'He specializes in: <strong>' + chatbotKnowledge.identity.roles.join(', ') + '</strong>.';
+      }
+    },
+    {
+      patterns: ['education', 'study', 'studied', 'college', 'university', 'degree', 'qualification', 'academic', 'school', 'btech', 'b.tech', 'background'],
+      response: function () {
+        var edu = chatbotKnowledge.education;
+        var text = '🎓 <strong>Education Background:</strong>\n\n';
+        text += '• <strong>Degree:</strong> ' + edu.degree + '\n';
+        text += '• <strong>Specialization:</strong> ' + edu.specialization + '\n';
+        text += '• <strong>Expected Graduation:</strong> ' + edu.expectedGraduation + '\n\n';
+        text += '<strong>Highlights:</strong>\n';
+        edu.highlights.forEach(function (h) {
+          text += '→ ' + h + '\n';
+        });
+        return text;
+      }
+    },
+    {
+      patterns: ['skill', 'tools', 'technologies', 'tech stack', 'expertise', 'proficient', 'what can he do', 'arsenal', 'capabilities', 'specialization'],
+      response: function () {
+        var s = chatbotKnowledge.skills;
+        var text = '🛡️ <strong>Parminder\'s Skill Arsenal:</strong>\n\n';
+        text += '<strong>Security Tools:</strong>\n';
+        text += s.tools.join(' • ') + '\n\n';
+        text += '<strong>Programming:</strong> ' + s.programming.join(', ') + '\n\n';
+        text += '<strong>Top Proficiencies:</strong>\n';
+        s.proficiencyHighlights.slice(0, 5).forEach(function (p) {
+          text += '▸ ' + p.skill + ' — ' + p.level + '\n';
+        });
+        return text;
+      }
+    },
+    {
+      patterns: ['project', 'work', 'built', 'portfolio', 'what has he built', 'creations', 'showcase'],
+      response: function () {
+        var text = '📂 <strong>Featured Projects:</strong>\n\n';
+        chatbotKnowledge.projects.forEach(function (p, i) {
+          text += '<strong>' + (i + 1) + '. ' + p.name + '</strong>\n';
+          text += p.description + '\n';
+          text += '🔧 Tech: ' + p.tech.join(', ') + '\n\n';
+        });
+        text += '💡 Scroll to the <strong>Projects</strong> section for more details!';
+        return text;
+      }
+    },
+    {
+      patterns: ['contact', 'reach', 'email', 'phone', 'connect', 'hire', 'message', 'get in touch', 'talk', 'call'],
+      response: function () {
+        var c = chatbotKnowledge.contact;
+        var text = '📬 <strong>Contact Parminder Singh:</strong>\n\n';
+        text += '📧 <strong>Email:</strong> ' + c.email + '\n';
+        text += '📱 <strong>Phone:</strong> ' + c.phone + '\n';
+        text += '💼 <strong>LinkedIn:</strong> ' + c.linkedin + '\n';
+        text += '🐙 <strong>GitHub:</strong> ' + c.github + '\n';
+        text += '📍 <strong>Location:</strong> ' + c.location + '\n\n';
+        text += 'Feel free to reach out — Parminder is always open to new opportunities and collaborations! 🤝';
+        return text;
+      }
+    },
+    {
+      patterns: ['experience', 'intern', 'work experience', 'job', 'career', 'professional', 'solitaire'],
+      response: function () {
+        var exp = chatbotKnowledge.experience;
+        var text = '💼 <strong>Professional Experience:</strong>\n\n';
+        text += '<strong>' + exp.internship.role + '</strong> at <strong>' + exp.internship.company + '</strong>\n';
+        text += '📍 ' + exp.internship.location + ' | 📅 ' + exp.internship.duration + '\n\n';
+        text += '<strong>Key Achievements:</strong>\n';
+        exp.internship.highlights.forEach(function (h) {
+          text += '→ ' + h + '\n';
+        });
+        text += '\n🏆 ' + exp.bugBounty;
+        return text;
+      }
+    },
+    {
+      patterns: ['language', 'speak', 'tongue', 'punjabi', 'hindi', 'english'],
+      response: function () {
+        return '🌐 <strong>Languages Parminder speaks:</strong>\n\n' +
+          chatbotKnowledge.languages.map(function (l) { return '• ' + l; }).join('\n') +
+          '\n\nHe is fluent in all three languages! 🗣️';
+      }
+    },
+    {
+      patterns: ['location', 'where', 'city', 'from', 'based', 'live', 'bathinda', 'punjab'],
+      response: function () {
+        return '📍 Parminder Singh is based in <strong>' + chatbotKnowledge.identity.location + '</strong>.\n\nHe is originally from Punjab, India and is currently pursuing his B.Tech degree while building his career in cybersecurity.';
+      }
+    },
+    {
+      patterns: ['stats', 'numbers', 'achievements', 'accomplish'],
+      response: function () {
+        var st = chatbotKnowledge.stats;
+        return '📊 <strong>Parminder\'s Key Stats:</strong>\n\n' +
+          '🛡️ <strong>' + st.systemsTested + '</strong> Systems Tested\n' +
+          '🔓 <strong>' + st.pentestExercises + '</strong> Pentest Exercises\n' +
+          '📊 <strong>' + st.securityProjects + '</strong> Security Projects\n\n' +
+          'These numbers are growing as he continues to expand his expertise! 🚀';
+      }
+    },
+    {
+      patterns: ['pentest', 'penetration test', 'ethical hack', 'hacking', 'vulnerability'],
+      response: function () {
+        return '🔓 <strong>Penetration Testing Expertise:</strong>\n\n' +
+          'Parminder has conducted <strong>5+ penetration testing exercises</strong> and tested <strong>10+ systems</strong> during his internship at Solitaire Infosys.\n\n' +
+          'His toolkit includes Nmap, Metasploit, Nikto, Nuclei, and more. He specializes in:\n\n' +
+          '→ Network Penetration Testing\n' +
+          '→ Vulnerability Assessment\n' +
+          '→ Web Application Security\n' +
+          '→ Automated Security Scanning\n\n' +
+          'He also created <strong>CyberNet Scanner</strong>, unifying 5 tools into one automated pipeline!';
+      }
+    },
+    {
+      patterns: ['hello', 'hi', 'hey', 'greetings', 'sup', 'good morning', 'good evening', 'good afternoon'],
+      response: function () {
+        var greetings = [
+          '👋 Hey there! I\'m Parminder Singh\'s personal AI assistant. How can I help you learn more about him?',
+          '🤖 Hello! Welcome to Parminder\'s portfolio. Ask me anything about his skills, projects, or experience!',
+          '👋 Hi! I\'m here to help you know more about Parminder Singh — cybersecurity professional extraordinaire. What would you like to know?'
+        ];
+        return greetings[Math.floor(Math.random() * greetings.length)];
+      }
+    },
+    {
+      patterns: ['thank', 'thanks', 'thx', 'appreciate'],
+      response: function () {
+        return '😊 You\'re welcome! If you have more questions about Parminder, don\'t hesitate to ask. Have a great day! 🚀';
+      }
+    },
+    {
+      patterns: ['bye', 'goodbye', 'see you', 'later', 'cya'],
+      response: function () {
+        return '👋 Goodbye! Thanks for visiting Parminder\'s portfolio. Feel free to come back anytime. Stay secure! 🔒';
+      }
+    },
+    {
+      patterns: ['resume', 'cv', 'download'],
+      response: function () {
+        return '📄 <strong>Parminder\'s Resume:</strong>\n\nYou can download his resume from the <strong>Resumes</strong> section of this portfolio. Scroll down or click "Resumes" in the navigation bar.\n\nThe resume covers his education, internship experience, projects, and technical skills in cybersecurity.';
+      }
+    },
+    {
+      patterns: ['github', 'code', 'repository', 'open source'],
+      response: function () {
+        return '🐙 <strong>GitHub Profile:</strong>\n\nCheck out Parminder\'s work on GitHub:\n<strong>' + chatbotKnowledge.contact.github + '</strong>\n\nYou\'ll find repositories for his security projects including Keystroke Dynamics Authentication, CyberNet Scanner, and SMS Kavach!';
+      }
+    },
+    {
+      patterns: ['linkedin', 'professional network', 'social'],
+      response: function () {
+        return '💼 <strong>LinkedIn Profile:</strong>\n\nConnect with Parminder on LinkedIn:\n<strong>' + chatbotKnowledge.contact.linkedin + '</strong>\n\nFeel free to send a connection request — he\'s always open to networking with fellow cybersecurity enthusiasts!';
+      }
+    },
+    {
+      patterns: ['soc', 'security operations', 'wazuh', 'siem', 'log analysis', 'monitoring'],
+      response: function () {
+        return '📊 <strong>SOC & SIEM Expertise:</strong>\n\nParminder has experience with:\n\n→ <strong>Wazuh SIEM</strong> — Log analysis and threat detection\n→ Security Operations Center workflows\n→ Real-time monitoring and alerting\n→ Incident response procedures\n\nHis proficiency in Wazuh SIEM is rated at <strong>82%</strong>!';
+      }
+    }
+  ];
+
+  var chatbotDefaultResponses = [
+    'Hmm, I\'m not sure I understand that one. Try asking about Parminder\'s <strong>education</strong>, <strong>skills</strong>, <strong>projects</strong>, or <strong>experience</strong>!',
+    'I\'m best at answering questions about Parminder Singh. Try asking: <strong>"Who is Parminder?"</strong> or <strong>"What are his skills?"</strong>',
+    'I didn\'t quite catch that. You can ask me about Parminder\'s <strong>background</strong>, <strong>contact info</strong>, <strong>projects</strong>, or <strong>technical expertise</strong>! 🤖',
+    'That\'s a bit outside my knowledge! I specialize in answering questions about <strong>Parminder Singh</strong> — his education, career, and cybersecurity skills. Give it a try!'
+  ];
+
+  function matchChatbotIntent(input) {
+    var lower = input.toLowerCase().trim();
+    for (var i = 0; i < chatbotIntents.length; i++) {
+      for (var j = 0; j < chatbotIntents[i].patterns.length; j++) {
+        if (lower.indexOf(chatbotIntents[i].patterns[j]) !== -1) {
+          return chatbotIntents[i].response();
+        }
+      }
+    }
+    return chatbotDefaultResponses[Math.floor(Math.random() * chatbotDefaultResponses.length)];
+  }
+
+  function getTimestamp() {
+    var now = new Date();
+    var h = now.getHours();
+    var m = now.getMinutes();
+    var ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    m = m < 10 ? '0' + m : m;
+    return h + ':' + m + ' ' + ampm;
+  }
+
+  function addChatMessage(type, content) {
+    var container = document.getElementById('chatbot-messages');
+    if (!container) return;
+
+    var msg = document.createElement('div');
+    msg.classList.add('chatbot-msg', type);
+
+    var avatar = document.createElement('div');
+    avatar.classList.add('chatbot-msg-avatar');
+    avatar.textContent = type === 'bot' ? '🤖' : '👤';
+
+    var bubbleWrap = document.createElement('div');
+    bubbleWrap.style.display = 'flex';
+    bubbleWrap.style.flexDirection = 'column';
+
+    var bubble = document.createElement('div');
+    bubble.classList.add('chatbot-msg-bubble');
+    bubble.innerHTML = content.replace(/\n/g, '<br>');
+
+    var time = document.createElement('div');
+    time.classList.add('chatbot-msg-time');
+    time.textContent = getTimestamp();
+
+    bubbleWrap.appendChild(bubble);
+    bubbleWrap.appendChild(time);
+    msg.appendChild(avatar);
+    msg.appendChild(bubbleWrap);
+    container.appendChild(msg);
+
+    // Scroll to bottom
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function showTypingIndicator() {
+    var container = document.getElementById('chatbot-messages');
+    if (!container) return;
+
+    var msg = document.createElement('div');
+    msg.classList.add('chatbot-msg', 'bot');
+    msg.id = 'chatbot-typing-msg';
+
+    var avatar = document.createElement('div');
+    avatar.classList.add('chatbot-msg-avatar');
+    avatar.textContent = '🤖';
+
+    var bubble = document.createElement('div');
+    bubble.classList.add('chatbot-msg-bubble');
+
+    var typing = document.createElement('div');
+    typing.classList.add('chatbot-typing');
+    for (var i = 0; i < 3; i++) {
+      var dot = document.createElement('div');
+      dot.classList.add('chatbot-typing-dot');
+      typing.appendChild(dot);
+    }
+    bubble.appendChild(typing);
+    msg.appendChild(avatar);
+    msg.appendChild(bubble);
+    container.appendChild(msg);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function removeTypingIndicator() {
+    var el = document.getElementById('chatbot-typing-msg');
+    if (el) el.remove();
+  }
+
+  function initChatbot() {
+    var fab = document.getElementById('ai-chatbot-btn');
+    var window_ = document.getElementById('ai-chatbot-window');
+    var closeBtn = document.getElementById('chatbot-close');
+    var form = document.getElementById('chatbot-form');
+    var input = document.getElementById('chatbot-input');
+    var suggestionsContainer = document.getElementById('chatbot-suggestions');
+    var chatOpened = false;
+
+    if (!fab || !window_) return;
+
+    // Open chat
+    fab.addEventListener('click', function () {
+      window_.classList.remove('hidden');
+      fab.classList.add('chatbot-open');
+      if (input) input.focus();
+
+      // Welcome message on first open
+      if (!chatOpened) {
+        chatOpened = true;
+        setTimeout(function () {
+          addChatMessage('bot', '👋 <strong>Hi there!</strong> I\'m <strong>Parminder Singh\'s personal AI assistant</strong>.\n\nI can help you learn about Parminder\'s <strong>education</strong>, <strong>skills</strong>, <strong>projects</strong>, <strong>experience</strong>, and more.\n\nJust type your question or click a suggestion below! 🚀');
+        }, 400);
+      }
+    });
+
+    // Close chat
+    function closeChat() {
+      window_.classList.add('closing');
+      setTimeout(function () {
+        window_.classList.add('hidden');
+        window_.classList.remove('closing');
+        fab.classList.remove('chatbot-open');
+      }, 280);
+    }
+
+    if (closeBtn) closeBtn.addEventListener('click', closeChat);
+
+    // Send message
+    function handleSend() {
+      var text = input ? input.value.trim() : '';
+      if (!text) return;
+
+      addChatMessage('user', escHtml(text));
+      if (input) input.value = '';
+
+      // Hide suggestions after first user message
+      if (suggestionsContainer) suggestionsContainer.style.display = 'none';
+
+      // Show typing, then respond
+      showTypingIndicator();
+
+      var responseTime = 600 + Math.random() * 800;
+      setTimeout(function () {
+        removeTypingIndicator();
+        var response = matchChatbotIntent(text);
+        addChatMessage('bot', response);
+      }, responseTime);
+    }
+
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        handleSend();
+      });
+    }
+
+    // Suggestion chips
+    if (suggestionsContainer) {
+      suggestionsContainer.addEventListener('click', function (e) {
+        var chip = e.target.closest('.chatbot-suggestion-chip');
+        if (!chip) return;
+        var question = chip.getAttribute('data-q');
+        if (input) input.value = question;
+        handleSend();
+      });
+    }
+
+    // Close on Escape
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !window_.classList.contains('hidden')) {
+        closeChat();
+      }
+    });
+  }
+
+  // Initialize chatbot when portfolio loads
+  var origInitPortfolio = initPortfolio;
+  initPortfolio = function () {
+    origInitPortfolio();
+    initChatbot();
+  };
+
+  /* =========================================================
+   *  EVENT GALLERY — Click images to open lightbox
+   * ========================================================= */
+  function initEventGallery() {
+    var eventCards = document.querySelectorAll('.event-card');
+    eventCards.forEach(function (card) {
+      var imgs = card.querySelectorAll('.event-img');
+      imgs.forEach(function (img, idx) {
+        img.addEventListener('click', function () {
+          var allSrcs = [];
+          card.querySelectorAll('.event-img').forEach(function (i) {
+            allSrcs.push(i.src);
+          });
+          openLightbox(allSrcs, idx);
+        });
+      });
+    });
+  }
 
 })();

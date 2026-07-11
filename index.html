@@ -7,7 +7,7 @@
     <title>Parminder Singh | Cyber Security Portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -44,12 +44,13 @@
 
         <!-- Nav -->
         <nav id="main-nav">
-            <div class="nav-logo"><span class="logo-bracket">&lt;</span><span class="logo-text">PS</span><span class="logo-bracket">/&gt;</span></div>
+            <div class="nav-logo"><img src="PICTURES/LOGO/Screenshot 2026-07-10 233732.png" alt="Logo" class="nav-logo-img"></div>
             <div class="nav-links">
                 <a href="#hero" class="nav-link active">Home</a>
                 <a href="#about" class="nav-link">About</a>
                 <a href="#projects" class="nav-link">Projects</a>
                 <a href="#skills" class="nav-link">Skills</a>
+                <a href="#events" class="nav-link">Events</a>
                 <a href="#resumes" class="nav-link">Resumes</a>
                 <a href="#contact" class="nav-link">Contact</a>
             </div>
@@ -58,8 +59,27 @@
                 <button id="sudo-user-btn" class="sudo-btn" title="Admin Login">
                     <span class="sudo-icon">⚡</span> SUDO USER
                 </button>
+                <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Open menu">
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                </button>
             </div>
         </nav>
+
+        <!-- Mobile Nav Overlay -->
+        <div id="mobile-nav-overlay" class="mobile-nav-overlay">
+            <div class="mobile-nav-content">
+                <a href="#hero" class="mobile-nav-link active">Home</a>
+                <a href="#about" class="mobile-nav-link">About</a>
+                <a href="#projects" class="mobile-nav-link">Projects</a>
+                <a href="#skills" class="mobile-nav-link">Skills</a>
+                <a href="#events" class="mobile-nav-link">Events</a>
+                <a href="#resumes" class="mobile-nav-link">Resumes</a>
+                <a href="#contact" class="mobile-nav-link">Contact</a>
+                <div class="mobile-nav-status"><span class="status-dot"></span> SYSTEM SECURE</div>
+            </div>
+        </div>
 
         <!-- Hero -->
         <section id="hero">
@@ -70,12 +90,12 @@
                         <span class="name-line">PARMINDER</span>
                         <span class="name-line accent">SINGH</span>
                     </h1>
-                    <div class="hero-titles">
-                        <div class="title-line">
-                            <span class="title-marker">▹</span>
-                            <span id="typed-title"></span>
-                            <span class="type-cursor">|</span>
-                        </div>
+                    <div class="hero-roles">
+                        <div class="role-badge" style="--i:0"><span class="role-icon">🔍</span><span class="role-text">SOC Analyst</span></div>
+                        <div class="role-badge" style="--i:1"><span class="role-icon">💀</span><span class="role-text">Ethical Hacker</span></div>
+                        <div class="role-badge" style="--i:2"><span class="role-icon">🔓</span><span class="role-text">Penetration Tester</span></div>
+                        <div class="role-badge" style="--i:3"><span class="role-icon">🛡️</span><span class="role-text">Cyber Security Pro</span></div>
+                        <div class="role-badge" style="--i:4"><span class="role-icon">🎯</span><span class="role-text">Threat Hunter</span></div>
                     </div>
                     <p class="hero-description" id="hero-bio">Motivated CSE student specializing in Cybersecurity &amp; Networking. Proficient in Python, Linux, and Penetration Testing with hands-on internship and Bug Bounty experience. Built real-world security systems including behavioral authentication, automated vulnerability scanning, and SMS fraud detection.</p>
                     <!-- Admin: Edit Bio Button -->
@@ -176,15 +196,62 @@
                 <h2 class="section-title">ARSENAL</h2>
                 <div class="section-line"></div>
             </div>
-            <div class="skills-grid">
-                <div class="skill-card"><div class="skill-icon">🔍</div><h3>Nmap</h3><div class="skill-bar"><div class="skill-fill" data-level="90"></div></div></div>
-                <div class="skill-card"><div class="skill-icon">🕷️</div><h3>Wireshark</h3><div class="skill-bar"><div class="skill-fill" data-level="88"></div></div></div>
-                <div class="skill-card"><div class="skill-icon">💀</div><h3>Kali Linux</h3><div class="skill-bar"><div class="skill-fill" data-level="92"></div></div></div>
-                <div class="skill-card"><div class="skill-icon">🐍</div><h3>Python</h3><div class="skill-bar"><div class="skill-fill" data-level="85"></div></div></div>
-                <div class="skill-card"><div class="skill-icon">📊</div><h3>Wazuh SIEM</h3><div class="skill-bar"><div class="skill-fill" data-level="82"></div></div></div>
-                <div class="skill-card"><div class="skill-icon">🌐</div><h3>Networking</h3><div class="skill-bar"><div class="skill-fill" data-level="87"></div></div></div>
-                <div class="skill-card"><div class="skill-icon">🛡️</div><h3>Nessus/OpenVAS</h3><div class="skill-bar"><div class="skill-fill" data-level="80"></div></div></div>
-                <div class="skill-card"><div class="skill-icon">🔐</div><h3>Bash Scripting</h3><div class="skill-bar"><div class="skill-fill" data-level="78"></div></div></div>
+            <div class="skills-categories">
+                <div class="skill-category">
+                    <div class="skill-cat-header"><span class="skill-cat-icon">⚔️</span><h3>Offensive Security</h3></div>
+                    <div class="skill-chips">
+                        <span class="skill-chip" data-level="92">Kali Linux</span>
+                        <span class="skill-chip" data-level="90">Nmap</span>
+                        <span class="skill-chip" data-level="85">Metasploit</span>
+                        <span class="skill-chip" data-level="80">Nikto</span>
+                        <span class="skill-chip" data-level="78">Nuclei</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <div class="skill-cat-header"><span class="skill-cat-icon">🌐</span><h3>Web Security</h3></div>
+                    <div class="skill-chips">
+                        <span class="skill-chip" data-level="85">OWASP Top 10</span>
+                        <span class="skill-chip" data-level="82">Burp Suite</span>
+                        <span class="skill-chip" data-level="80">XSS/SQLi</span>
+                        <span class="skill-chip" data-level="78">Bug Bounty</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <div class="skill-cat-header"><span class="skill-cat-icon">📡</span><h3>Networking</h3></div>
+                    <div class="skill-chips">
+                        <span class="skill-chip" data-level="88">Wireshark</span>
+                        <span class="skill-chip" data-level="87">TCP/IP</span>
+                        <span class="skill-chip" data-level="82">DNS/DHCP</span>
+                        <span class="skill-chip" data-level="80">Firewall Config</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <div class="skill-cat-header"><span class="skill-cat-icon">💻</span><h3>Programming</h3></div>
+                    <div class="skill-chips">
+                        <span class="skill-chip" data-level="85">Python</span>
+                        <span class="skill-chip" data-level="78">Bash Scripting</span>
+                        <span class="skill-chip" data-level="75">SQL</span>
+                        <span class="skill-chip" data-level="70">JavaScript</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <div class="skill-cat-header"><span class="skill-cat-icon">🛡️</span><h3>Defense & Monitoring</h3></div>
+                    <div class="skill-chips">
+                        <span class="skill-chip" data-level="82">Wazuh SIEM</span>
+                        <span class="skill-chip" data-level="80">Nessus</span>
+                        <span class="skill-chip" data-level="80">OpenVAS</span>
+                        <span class="skill-chip" data-level="78">Log Analysis</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <div class="skill-cat-header"><span class="skill-cat-icon">☁️</span><h3>Tools & Platforms</h3></div>
+                    <div class="skill-chips">
+                        <span class="skill-chip" data-level="88">Linux</span>
+                        <span class="skill-chip" data-level="82">Git</span>
+                        <span class="skill-chip" data-level="75">Docker</span>
+                        <span class="skill-chip" data-level="72">AWS Basics</span>
+                    </div>
+                </div>
             </div>
             <span class="section-tag">&lt;/skills&gt;</span>
         </section>
@@ -203,6 +270,117 @@
                 <button id="add-resume-btn" class="btn btn-secondary"><span class="btn-icon">➕</span> ADD RESUME</button>
             </div>
             <span class="section-tag">&lt;/resumes&gt;</span>
+        </section>
+
+        <!-- Events & Hackathons -->
+        <section id="events">
+            <div class="section-header">
+                <span class="section-tag">&lt;events&gt;</span>
+                <h2 class="section-title">EVENTS & HACKATHONS</h2>
+                <div class="section-line"></div>
+            </div>
+            <p class="section-subtitle">Highlights from competitions, hackathons, and professional experiences</p>
+            <div class="events-grid">
+
+                <!-- Event 1: IIT National Cyber Security Hackathon -->
+                <div class="event-card">
+                    <div class="event-card-header">
+                        <div class="event-icon">🏆</div>
+                        <div class="event-meta">
+                            <h3 class="event-title">IIT National Level Cyber Security Hackathon</h3>
+                            <span class="event-date">March 2026</span>
+                        </div>
+                    </div>
+                    <div class="event-gallery">
+                        <div class="event-img-wrap"><img src="PICTURES/Events/IIT national lever Cyber security hacathon/20260321_105449.jpg" alt="IIT Hackathon" class="event-img" loading="lazy"></div>
+                        <div class="event-img-wrap"><img src="PICTURES/Events/IIT national lever Cyber security hacathon/IMG_20260320_132847421.jpg" alt="IIT Hackathon" class="event-img" loading="lazy"></div>
+                        <div class="event-img-wrap"><img src="PICTURES/Events/IIT national lever Cyber security hacathon/IMG_20260320_173332423.jpg" alt="IIT Hackathon" class="event-img" loading="lazy"></div>
+                    </div>
+                </div>
+
+                <!-- Event 2: IIT Ropar Fest -->
+                <div class="event-card">
+                    <div class="event-card-header">
+                        <div class="event-icon">🎓</div>
+                        <div class="event-meta">
+                            <h3 class="event-title">IIT Ropar Fest</h3>
+                            <span class="event-date">February 2025</span>
+                        </div>
+                    </div>
+                    <div class="event-gallery">
+                        <div class="event-img-wrap"><img src="PICTURES/Events/iit roper fest/IMG_20250209_105613_797.jpg" alt="IIT Ropar Fest" class="event-img" loading="lazy"></div>
+                        <div class="event-img-wrap"><img src="PICTURES/Events/iit roper fest/IMG_20250209_123801_355.jpg" alt="IIT Ropar Fest" class="event-img" loading="lazy"></div>
+                        <div class="event-img-wrap"><img src="PICTURES/Events/iit roper fest/IMG_20250209_150855_856.jpg" alt="IIT Ropar Fest" class="event-img" loading="lazy"></div>
+                    </div>
+                </div>
+
+                <!-- Event 3: MRSPTU Debate Competition -->
+                <div class="event-card">
+                    <div class="event-card-header">
+                        <div class="event-icon">🎤</div>
+                        <div class="event-meta">
+                            <h3 class="event-title">MRSPTU Debate Competition</h3>
+                            <span class="event-date">October 2024</span>
+                        </div>
+                    </div>
+                    <div class="event-gallery">
+                        <div class="event-img-wrap"><img src="PICTURES/Events/MRSPTU Debate compition/IMG-20241028-WA0022.jpg" alt="MRSPTU Debate" class="event-img" loading="lazy"></div>
+                        <div class="event-img-wrap"><img src="PICTURES/Events/MRSPTU Debate compition/IMG-20241028-WA0046.jpg" alt="MRSPTU Debate" class="event-img" loading="lazy"></div>
+                        <div class="event-img-wrap"><img src="PICTURES/Events/MRSPTU Debate compition/IMG20241028121943.jpg" alt="MRSPTU Debate" class="event-img" loading="lazy"></div>
+                    </div>
+                </div>
+
+                <!-- Event 4: Solitaire Infosys Internship -->
+                <div class="event-card">
+                    <div class="event-card-header">
+                        <div class="event-icon">💼</div>
+                        <div class="event-meta">
+                            <h3 class="event-title">Solitaire Infosys Internship</h3>
+                            <span class="event-date">June – August 2025</span>
+                        </div>
+                    </div>
+                    <div class="event-gallery">
+                        <div class="event-img-wrap"><img src="PICTURES/Events/Solitier infosys Internship/IMG-20250623-WA0007.jpg" alt="Solitaire Internship" class="event-img" loading="lazy"></div>
+                        <div class="event-img-wrap"><img src="PICTURES/Events/Solitier infosys Internship/IMG-20250623-WA0008.jpg" alt="Solitaire Internship" class="event-img" loading="lazy"></div>
+                        <div class="event-img-wrap"><img src="PICTURES/Events/Solitier infosys Internship/IMG-20250624-WA0016.jpg" alt="Solitaire Internship" class="event-img" loading="lazy"></div>
+                        <div class="event-img-wrap"><img src="PICTURES/Events/Solitier infosys Internship/IMG_20250801_170109.jpg" alt="Solitaire Internship" class="event-img" loading="lazy"></div>
+                    </div>
+                </div>
+
+                <!-- Event 5: Youth Fest 2024 -->
+                <div class="event-card">
+                    <div class="event-card-header">
+                        <div class="event-icon">🎉</div>
+                        <div class="event-meta">
+                            <h3 class="event-title">Youth Fest 2024</h3>
+                            <span class="event-date">2024</span>
+                        </div>
+                    </div>
+                    <div class="event-gallery">
+                        <div class="event-img-wrap"><img src="PICTURES/Events/youth fest 2024/IMG_0066.JPG" alt="Youth Fest 2024" class="event-img" loading="lazy"></div>
+                        <div class="event-img-wrap"><img src="PICTURES/Events/youth fest 2024/IMG_0068.JPG" alt="Youth Fest 2024" class="event-img" loading="lazy"></div>
+                    </div>
+                </div>
+
+                <!-- Event 6: Youth Fest 2025 -->
+                <div class="event-card">
+                    <div class="event-card-header">
+                        <div class="event-icon">🎊</div>
+                        <div class="event-meta">
+                            <h3 class="event-title">Youth Fest 2025</h3>
+                            <span class="event-date">November 2025</span>
+                        </div>
+                    </div>
+                    <div class="event-gallery">
+                        <div class="event-img-wrap"><img src="PICTURES/Events/youth fest 2025/20251117_121117.jpg" alt="Youth Fest 2025" class="event-img" loading="lazy"></div>
+                        <div class="event-img-wrap"><img src="PICTURES/Events/youth fest 2025/IMG_20251118_200156.jpg" alt="Youth Fest 2025" class="event-img" loading="lazy"></div>
+                        <div class="event-img-wrap"><img src="PICTURES/Events/youth fest 2025/IMG_20251118_203437.jpg" alt="Youth Fest 2025" class="event-img" loading="lazy"></div>
+                        <div class="event-img-wrap"><img src="PICTURES/Events/youth fest 2025/Screenshot 2026-07-11 001501.png" alt="Youth Fest 2025" class="event-img" loading="lazy"></div>
+                    </div>
+                </div>
+
+            </div>
+            <span class="section-tag">&lt;/events&gt;</span>
         </section>
 
         <!-- Contact -->
@@ -511,6 +689,50 @@
                 </div>
             </form>
         </div>
+    </div>
+
+    <!-- ========== AI CHATBOT ========== -->
+    <div id="ai-chatbot-btn" class="chatbot-fab" title="Chat with AI Assistant">
+        <div class="chatbot-fab-pulse"></div>
+        <div class="chatbot-fab-icon">
+            <span class="chatbot-fab-emoji">🤖</span>
+        </div>
+        <div class="chatbot-fab-label">ASK AI</div>
+    </div>
+
+    <div id="ai-chatbot-window" class="chatbot-window hidden">
+        <div class="chatbot-header">
+            <div class="chatbot-header-left">
+                <div class="chatbot-header-dots">
+                    <span class="terminal-dot red"></span>
+                    <span class="terminal-dot yellow"></span>
+                    <span class="terminal-dot green"></span>
+                </div>
+                <div class="chatbot-header-info">
+                    <span class="chatbot-header-name">VORTEX AI</span>
+                    <span class="chatbot-header-status"><span class="status-dot"></span> Online</span>
+                </div>
+            </div>
+            <button id="chatbot-close" class="chatbot-close-btn">&times;</button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <!-- Messages will be injected here -->
+        </div>
+        <div class="chatbot-suggestions" id="chatbot-suggestions">
+            <button class="chatbot-suggestion-chip" data-q="Who is Parminder Singh?">Who is Parminder?</button>
+            <button class="chatbot-suggestion-chip" data-q="What is Parminder's education?">Education</button>
+            <button class="chatbot-suggestion-chip" data-q="What are Parminder's skills?">Skills</button>
+            <button class="chatbot-suggestion-chip" data-q="How to contact Parminder?">Contact</button>
+        </div>
+        <form class="chatbot-input-area" id="chatbot-form">
+            <div class="chatbot-input-wrapper">
+                <span class="chatbot-input-prompt">$</span>
+                <input type="text" id="chatbot-input" placeholder="Ask me anything about Parminder..." autocomplete="off">
+            </div>
+            <button type="submit" class="chatbot-send-btn" id="chatbot-send">
+                <span>▶</span>
+            </button>
+        </form>
     </div>
 
     <!-- ========== ADMIN MODE INDICATOR ========== -->
