@@ -498,6 +498,47 @@ select {
   animation: pulse 2s ease-in-out infinite;
 }
 
+.orbit-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid rgba(0, 243, 255, 0.4);
+  border-radius: var(--radius);
+  color: #00f3ff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  transition: all var(--transition);
+  background: rgba(0, 243, 255, 0.05);
+  cursor: pointer;
+}
+
+.orbit-toggle-btn:hover {
+  border-color: #00f3ff;
+  background: rgba(0, 243, 255, 0.15);
+  box-shadow: 0 0 12px rgba(0, 243, 255, 0.4);
+}
+
+.orbit-toggle-btn.mode-particles {
+  border-color: rgba(255, 45, 85, 0.4);
+  color: #ff2d55;
+  background: rgba(255, 45, 85, 0.05);
+}
+
+.orbit-toggle-btn.mode-particles:hover {
+  border-color: #ff2d55;
+  background: rgba(255, 45, 85, 0.15);
+  box-shadow: 0 0 12px rgba(255, 45, 85, 0.4);
+}
+
+.orbit-toggle-btn.mode-off {
+  border-color: rgba(255, 255, 255, 0.2);
+  color: var(--text-dim);
+  background: transparent;
+}
+
 .sudo-btn {
   display: flex;
   align-items: center;

@@ -358,9 +358,10 @@
   }
 
   /* =========================================================
-   *  5a. PARTICLES
+   *  5a. 3D ORBIT & BACKGROUND ANIMATION ENGINE
    * ========================================================= */
   let particleCanvas, particleCtx, particles, particleAnimId;
+  let bgMode = localStorage.getItem('portfolio_bg_mode') || 'orbit'; // 'orbit', 'particles', 'off'
 
   function initParticles() {
     particleCanvas = document.getElementById('particle-canvas');
@@ -374,6 +375,7 @@
     resize();
     window.addEventListener('resize', resize);
 
+    // Initialize 2D Particles fallback array
     particles = [];
     var count = 60;
     for (var i = 0; i < count; i++) {
@@ -386,38 +388,366 @@
       });
     }
 
-    function drawParticles() {
-      particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
-      for (var i = 0; i < particles.length; i++) {
-        var p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0 || p.x > particleCanvas.width) p.vx *= -1;
-        if (p.y < 0 || p.y > particleCanvas.height) p.vy *= -1;
+    // ---------------------------------------------------------
+    // 3D Orbit Engine Configuration & Data Structures
+    // ---------------------------------------------------------
+    let time = 0;
+    let mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
 
-        particleCtx.beginPath();
-        particleCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        particleCtx.fillStyle = 'rgba(255, 45, 85, 0.4)';
-        particleCtx.fill();
+    window.addEventListener('mousemove', function (e) {
+      mouse.targetX = (e.clientX - window.innerWidth / 2) * 0.0004;
+      mouse.targetY = (e.clientY - window.innerHeight / 2) * 0.0004;
+    });
 
-        for (var j = i + 1; j < particles.length; j++) {
-          var q = particles[j];
-          var dx = p.x - q.x;
-          var dy = p.y - q.y;
-          var dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 140) {
-            particleCtx.beginPath();
-            particleCtx.moveTo(p.x, p.y);
-            particleCtx.lineTo(q.x, q.y);
-            particleCtx.strokeStyle = 'rgba(255, 45, 85, ' + (1 - dist / 140) * 0.2 + ')';
-            particleCtx.lineWidth = 0.5;
-            particleCtx.stroke();
+    // 5 Tilted 3D Orbit Line Rings inspired by video reference
+    const orbitRings = [
+      {
+        r: 220,
+        tiltX: 1.1, tiltY: 0.5, tiltZ: 0.2,
+        speed: 0.008,
+        color: 'rgba(255, 45, 85, opacity)',
+        width: 1.5,
+        dashed: false,
+        nodes: [0.1, 0.45, 0.8]
+      },
+      {
+        r: 360,
+        tiltX: -0.7, tiltY: 1.2, tiltZ: -0.4,
+        speed: -0.006,
+        color: 'rgba(0, 243, 255, opacity)',
+        width: 1.2,
+        dashed: true,
+        nodes: [0.2, 0.6, 0.9]
+      },
+      {
+        r: 520,
+        tiltX: 1.35, tiltY: -0.3, tiltZ: 0.8,
+        speed: 0.004,
+        color: 'rgba(255, 183, 0, opacity)',
+        width: 1.8,
+        dashed: false,
+        nodes: [0.05, 0.35, 0.7]
+      },
+      {
+        r: 700,
+        tiltX: -0.45, tiltY: 0.75, tiltZ: 1.1,
+        speed: -0.003,
+        color: 'rgba(138, 43, 226, opacity)',
+        width: 1.2,
+        dashed: false,
+        nodes: [0.15, 0.5, 0.85]
+      },
+      {
+        r: 900,
+        tiltX: 0.9, tiltY: -0.9, tiltZ: -0.5,
+        speed: 0.002,
+        color: 'rgba(0, 243, 255, opacity)',
+        width: 1.0,
+        dashed: true,
+        nodes: [0.3, 0.75]
+      }
+    ];
+
+    // 3D Wireframe Globe Definition (Latitude/Longitude Circles)
+    const wireframeGlobes = [
+      {
+        ringIndex: 1, // Attached to Ring 2
+        radius: 65,
+        orbitSpeed: 0.006,
+        selfRotSpeed: 0.015,
+        latLines: 6,
+        lonLines: 8,
+        color: 'rgba(0, 243, 255, opacity)'
+      },
+      {
+        ringIndex: 0, // Attached to Ring 1
+        radius: 45,
+        orbitSpeed: -0.008,
+        selfRotSpeed: 0.02,
+        latLines: 5,
+        lonLines: 6,
+        color: 'rgba(255, 45, 85, opacity)'
+      },
+      {
+        ringIndex: 3, // Attached to Ring 4
+        radius: 85,
+        orbitSpeed: 0.003,
+        selfRotSpeed: 0.01,
+        latLines: 7,
+        lonLines: 10,
+        color: 'rgba(255, 183, 0, opacity)'
+      }
+    ];
+
+    // 3D Projection Matrix Transformation Function
+    function project3D(x, y, z, rotX, rotY, rotZ, cx, cy) {
+      // Rotate around X
+      let cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      let y1 = y * cosX - z * sinX;
+      let z1 = y * sinX + z * cosX;
+
+      // Rotate around Y
+      let cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      let x2 = x * cosY + z1 * sinY;
+      let z2 = -x * sinY + z1 * cosY;
+
+      // Rotate around Z
+      let cosZ = Math.cos(rotZ), sinZ = Math.sin(rotZ);
+      let x3 = x2 * cosZ - y1 * sinZ;
+      let y3 = x2 * sinZ + y1 * cosZ;
+
+      // Perspective projection
+      const focalLength = 750;
+      const zOffset = z2 + focalLength;
+      const scale = focalLength / Math.max(zOffset, 10);
+      const px = cx + x3 * scale;
+      const py = cy + y3 * scale;
+
+      return { x: px, y: py, z: z2, scale: scale };
+    }
+
+    // Render Function for 3D Orbit Mode
+    function draw3DOrbit() {
+      const cx = particleCanvas.width / 2;
+      const cy = particleCanvas.height / 2;
+      time += 1;
+
+      // Lerp mouse target for smooth parallax
+      mouse.x += (mouse.targetX - mouse.x) * 0.05;
+      mouse.y += (mouse.targetY - mouse.y) * 0.05;
+
+      const baseRotX = 0.35 + mouse.y;
+      const baseRotY = time * 0.0015 + mouse.x;
+      const baseRotZ = 0.15;
+
+      const activeGlobePos = [];
+
+      // 1. Draw 3D Orbit Line Rings
+      for (let rIdx = 0; rIdx < orbitRings.length; rIdx++) {
+        const ring = orbitRings[rIdx];
+        const rotX = baseRotX + ring.tiltX;
+        const rotY = baseRotY + ring.tiltY;
+        const rotZ = baseRotZ + ring.tiltZ;
+
+        const segments = 120;
+        const ringPoints = [];
+
+        for (let s = 0; s <= segments; s++) {
+          const theta = (s / segments) * Math.PI * 2;
+          const rx = Math.cos(theta) * ring.r;
+          const ry = Math.sin(theta) * ring.r;
+          const rz = 0;
+          const p = project3D(rx, ry, rz, rotX, rotY, rotZ, cx, cy);
+          ringPoints.push(p);
+        }
+
+        // Draw Ring Segments with 3D Depth Alpha Sorting
+        particleCtx.lineWidth = ring.width;
+        if (ring.dashed) {
+          particleCtx.setLineDash([10, 8]);
+        } else {
+          particleCtx.setLineDash([]);
+        }
+
+        for (let i = 0; i < ringPoints.length - 1; i++) {
+          const p1 = ringPoints[i];
+          const p2 = ringPoints[i + 1];
+
+          // Compute depth factor (lines closer in -Z front are brighter than +Z back)
+          const depthAlpha = Math.min(Math.max((p1.scale - 0.45) * 0.65, 0.08), 0.45);
+          particleCtx.strokeStyle = ring.color.replace('opacity', depthAlpha.toFixed(2));
+
+          particleCtx.beginPath();
+          particleCtx.moveTo(p1.x, p1.y);
+          particleCtx.lineTo(p2.x, p2.y);
+          particleCtx.stroke();
+        }
+        particleCtx.setLineDash([]);
+
+        // Draw Orbiting Nodes & Light Pulses along Ring
+        for (let n = 0; n < ring.nodes.length; n++) {
+          const progress = (ring.nodes[n] + time * ring.speed) % 1;
+          const nodeAngle = progress * Math.PI * 2;
+          const nx = Math.cos(nodeAngle) * ring.r;
+          const ny = Math.sin(nodeAngle) * ring.r;
+          const np = project3D(nx, ny, 0, rotX, rotY, rotZ, cx, cy);
+
+          const nodeAlpha = Math.min(Math.max((np.scale - 0.3) * 0.8, 0.15), 0.85);
+
+          // Glowing Node Dot
+          particleCtx.beginPath();
+          particleCtx.arc(np.x, np.y, 3 * np.scale, 0, Math.PI * 2);
+          particleCtx.fillStyle = ring.color.replace('opacity', nodeAlpha.toFixed(2));
+          particleCtx.fill();
+
+          // Outer Glow Pulse Circle
+          particleCtx.beginPath();
+          particleCtx.arc(np.x, np.y, (7 + Math.sin(time * 0.1 + n) * 3) * np.scale, 0, Math.PI * 2);
+          particleCtx.strokeStyle = ring.color.replace('opacity', (nodeAlpha * 0.4).toFixed(2));
+          particleCtx.lineWidth = 1;
+          particleCtx.stroke();
+
+          // Collect position for telemetry crosshairs
+          if (n === 0) {
+            activeGlobePos.push({ x: np.x, y: np.y, alpha: nodeAlpha });
           }
         }
       }
-      particleAnimId = requestAnimationFrame(drawParticles);
+
+      // 2. Draw 3D Wireframe Globes / Spheres
+      for (let gIdx = 0; gIdx < wireframeGlobes.length; gIdx++) {
+        const g = wireframeGlobes[gIdx];
+        const ring = orbitRings[g.ringIndex];
+        const rotX = baseRotX + ring.tiltX;
+        const rotY = baseRotY + ring.tiltY;
+        const rotZ = baseRotZ + ring.tiltZ;
+
+        // Position of globe center on ring
+        const globeProgress = (time * g.orbitSpeed) % 1;
+        const globeAngle = globeProgress * Math.PI * 2;
+        const gCenterLocalX = Math.cos(globeAngle) * ring.r;
+        const gCenterLocalY = Math.sin(globeAngle) * ring.r;
+        const gCenterLocalZ = 0;
+
+        const gCenterProj = project3D(gCenterLocalX, gCenterLocalY, gCenterLocalZ, rotX, rotY, rotZ, cx, cy);
+        const selfRotY = time * g.selfRotSpeed;
+
+        // Draw Globe Latitude Lines (Horizontal Rings)
+        for (let lat = 1; lat < g.latLines; lat++) {
+          const phi = (lat / g.latLines) * Math.PI - Math.PI / 2;
+          const latR = Math.cos(phi) * g.radius;
+          const latY = Math.sin(phi) * g.radius;
+
+          const latSegments = 30;
+          particleCtx.beginPath();
+          for (let s = 0; s <= latSegments; s++) {
+            const theta = (s / latSegments) * Math.PI * 2 + selfRotY;
+            const lx = Math.cos(theta) * latR;
+            const lz = Math.sin(theta) * latR;
+
+            // Globe point relative to center projected in 3D
+            const gp = project3D(gCenterLocalX + lx, gCenterLocalY + latY, gCenterLocalZ + lz, rotX, rotY, rotZ, cx, cy);
+            if (s === 0) particleCtx.moveTo(gp.x, gp.y);
+            else particleCtx.lineTo(gp.x, gp.y);
+          }
+          const globeAlpha = Math.min(Math.max((gCenterProj.scale - 0.4) * 0.5, 0.1), 0.4);
+          particleCtx.strokeStyle = g.color.replace('opacity', globeAlpha.toFixed(2));
+          particleCtx.lineWidth = 0.9;
+          particleCtx.stroke();
+        }
+
+        // Draw Globe Longitude Lines (Vertical Meridian Rings)
+        for (let lon = 0; lon < g.lonLines; lon++) {
+          const lonAngle = (lon / g.lonLines) * Math.PI + selfRotY;
+          const lonSegments = 30;
+          particleCtx.beginPath();
+          for (let s = 0; s <= lonSegments; s++) {
+            const theta = (s / lonSegments) * Math.PI * 2;
+            const lx = Math.cos(lonAngle) * Math.cos(theta) * g.radius;
+            const ly = Math.sin(theta) * g.radius;
+            const lz = Math.sin(lonAngle) * Math.cos(theta) * g.radius;
+
+            const gp = project3D(gCenterLocalX + lx, gCenterLocalY + ly, gCenterLocalZ + lz, rotX, rotY, rotZ, cx, cy);
+            if (s === 0) particleCtx.moveTo(gp.x, gp.y);
+            else particleCtx.lineTo(gp.x, gp.y);
+          }
+          const globeAlpha = Math.min(Math.max((gCenterProj.scale - 0.4) * 0.45, 0.08), 0.38);
+          particleCtx.strokeStyle = g.color.replace('opacity', globeAlpha.toFixed(2));
+          particleCtx.lineWidth = 0.8;
+          particleCtx.stroke();
+        }
+      }
+
+      // 3. Draw Telemetry Connecting Lines between Nodes (Cyber Security Reticle Aesthetic)
+      if (activeGlobePos.length >= 2) {
+        particleCtx.setLineDash([4, 6]);
+        particleCtx.strokeStyle = 'rgba(0, 243, 255, 0.15)';
+        particleCtx.lineWidth = 0.75;
+        particleCtx.beginPath();
+        particleCtx.moveTo(activeGlobePos[0].x, activeGlobePos[0].y);
+        for (let i = 1; i < activeGlobePos.length; i++) {
+          particleCtx.lineTo(activeGlobePos[i].x, activeGlobePos[i].y);
+        }
+        particleCtx.stroke();
+        particleCtx.setLineDash([]);
+      }
     }
-    drawParticles();
+
+    // Main Canvas Render Loop
+    function renderLoop() {
+      particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+
+      if (bgMode === 'orbit') {
+        draw3DOrbit();
+      } else if (bgMode === 'particles') {
+        // Original Particle Network logic
+        for (var i = 0; i < particles.length; i++) {
+          var p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > particleCanvas.width) p.vx *= -1;
+          if (p.y < 0 || p.y > particleCanvas.height) p.vy *= -1;
+
+          particleCtx.beginPath();
+          particleCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          particleCtx.fillStyle = 'rgba(255, 45, 85, 0.4)';
+          particleCtx.fill();
+
+          for (var j = i + 1; j < particles.length; j++) {
+            var q = particles[j];
+            var dx = p.x - q.x;
+            var dy = p.y - q.y;
+            var dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 140) {
+              particleCtx.beginPath();
+              particleCtx.moveTo(p.x, p.y);
+              particleCtx.lineTo(q.x, q.y);
+              particleCtx.strokeStyle = 'rgba(255, 45, 85, ' + (1 - dist / 140) * 0.2 + ')';
+              particleCtx.lineWidth = 0.5;
+              particleCtx.stroke();
+            }
+          }
+        }
+      }
+
+      particleAnimId = requestAnimationFrame(renderLoop);
+    }
+
+    // Initialize & Bind Toggle Button
+    const toggleBtn = document.getElementById('bg-orbit-toggle-btn');
+    function updateBtnState() {
+      if (!toggleBtn) return;
+      const textSpan = toggleBtn.querySelector('.orbit-text');
+      const iconSpan = toggleBtn.querySelector('.orbit-icon');
+
+      toggleBtn.classList.remove('mode-particles', 'mode-off');
+      if (bgMode === 'orbit') {
+        if (textSpan) textSpan.textContent = '3D ORBIT';
+        if (iconSpan) iconSpan.textContent = '🌐';
+      } else if (bgMode === 'particles') {
+        toggleBtn.classList.add('mode-particles');
+        if (textSpan) textSpan.textContent = 'PARTICLES';
+        if (iconSpan) iconSpan.textContent = '✨';
+      } else {
+        toggleBtn.classList.add('mode-off');
+        if (textSpan) textSpan.textContent = 'BG OFF';
+        if (iconSpan) iconSpan.textContent = '🚫';
+      }
+    }
+
+    if (toggleBtn) {
+      updateBtnState();
+      toggleBtn.addEventListener('click', function () {
+        if (bgMode === 'orbit') bgMode = 'particles';
+        else if (bgMode === 'particles') bgMode = 'off';
+        else bgMode = 'orbit';
+
+        localStorage.setItem('portfolio_bg_mode', bgMode);
+        updateBtnState();
+      });
+    }
+
+    renderLoop();
   }
 
   /* =========================================================
@@ -1795,6 +2125,17 @@
     var startPrompt = document.getElementById('start-prompt');
     if (startPrompt) {
       startPrompt.addEventListener('click', startIntro);
+    }
+
+    if (location.search.includes('skipintro=1')) {
+      var introScreen = document.getElementById('intro-screen');
+      if (introScreen) introScreen.style.display = 'none';
+      var portfolioElem = document.getElementById('portfolio');
+      if (portfolioElem) {
+        portfolioElem.classList.remove('hidden');
+        portfolioElem.style.opacity = '1';
+      }
+      initPortfolio();
     }
 
     // resize handler for matrix
