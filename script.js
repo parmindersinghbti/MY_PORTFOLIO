@@ -399,50 +399,55 @@
       mouse.targetY = (e.clientY - window.innerHeight / 2) * 0.0004;
     });
 
-    // 5 Tilted 3D Orbit Line Rings inspired by video reference
+    // 5 Tilted 3D Orbit Line Rings with vibrant multi-color glowing palettes
     const orbitRings = [
       {
-        r: 220,
+        r: 240,
         tiltX: 1.1, tiltY: 0.5, tiltZ: 0.2,
         speed: 0.008,
         color: 'rgba(255, 45, 85, opacity)',
-        width: 1.5,
+        glowColor: '#ff2d55',
+        width: 2.4,
         dashed: false,
         nodes: [0.1, 0.45, 0.8]
       },
       {
-        r: 360,
+        r: 380,
         tiltX: -0.7, tiltY: 1.2, tiltZ: -0.4,
         speed: -0.006,
         color: 'rgba(0, 243, 255, opacity)',
-        width: 1.2,
+        glowColor: '#00f3ff',
+        width: 2.2,
         dashed: true,
         nodes: [0.2, 0.6, 0.9]
       },
       {
-        r: 520,
+        r: 560,
         tiltX: 1.35, tiltY: -0.3, tiltZ: 0.8,
         speed: 0.004,
-        color: 'rgba(255, 183, 0, opacity)',
-        width: 1.8,
+        color: 'rgba(255, 187, 0, opacity)',
+        glowColor: '#ffbb00',
+        width: 2.8,
         dashed: false,
         nodes: [0.05, 0.35, 0.7]
       },
       {
-        r: 700,
+        r: 750,
         tiltX: -0.45, tiltY: 0.75, tiltZ: 1.1,
         speed: -0.003,
-        color: 'rgba(138, 43, 226, opacity)',
-        width: 1.2,
+        color: 'rgba(0, 255, 160, opacity)',
+        glowColor: '#00ffc8',
+        width: 2.0,
         dashed: false,
         nodes: [0.15, 0.5, 0.85]
       },
       {
-        r: 900,
+        r: 950,
         tiltX: 0.9, tiltY: -0.9, tiltZ: -0.5,
         speed: 0.002,
-        color: 'rgba(0, 243, 255, opacity)',
-        width: 1.0,
+        color: 'rgba(168, 85, 247, opacity)',
+        glowColor: '#a855f7',
+        width: 1.8,
         dashed: true,
         nodes: [0.3, 0.75]
       }
@@ -452,51 +457,50 @@
     const wireframeGlobes = [
       {
         ringIndex: 1, // Attached to Ring 2
-        radius: 65,
+        radius: 80,
         orbitSpeed: 0.006,
         selfRotSpeed: 0.015,
-        latLines: 6,
-        lonLines: 8,
-        color: 'rgba(0, 243, 255, opacity)'
+        latLines: 7,
+        lonLines: 10,
+        color: 'rgba(0, 243, 255, opacity)',
+        glowColor: '#00f3ff'
       },
       {
         ringIndex: 0, // Attached to Ring 1
-        radius: 45,
+        radius: 55,
         orbitSpeed: -0.008,
         selfRotSpeed: 0.02,
-        latLines: 5,
-        lonLines: 6,
-        color: 'rgba(255, 45, 85, opacity)'
+        latLines: 6,
+        lonLines: 8,
+        color: 'rgba(255, 45, 85, opacity)',
+        glowColor: '#ff2d55'
       },
       {
         ringIndex: 3, // Attached to Ring 4
-        radius: 85,
+        radius: 105,
         orbitSpeed: 0.003,
         selfRotSpeed: 0.01,
-        latLines: 7,
-        lonLines: 10,
-        color: 'rgba(255, 183, 0, opacity)'
+        latLines: 8,
+        lonLines: 12,
+        color: 'rgba(255, 187, 0, opacity)',
+        glowColor: '#ffbb00'
       }
     ];
 
     // 3D Projection Matrix Transformation Function
     function project3D(x, y, z, rotX, rotY, rotZ, cx, cy) {
-      // Rotate around X
       let cosX = Math.cos(rotX), sinX = Math.sin(rotX);
       let y1 = y * cosX - z * sinX;
       let z1 = y * sinX + z * cosX;
 
-      // Rotate around Y
       let cosY = Math.cos(rotY), sinY = Math.sin(rotY);
       let x2 = x * cosY + z1 * sinY;
       let z2 = -x * sinY + z1 * cosY;
 
-      // Rotate around Z
       let cosZ = Math.cos(rotZ), sinZ = Math.sin(rotZ);
       let x3 = x2 * cosZ - y1 * sinZ;
       let y3 = x2 * sinZ + y1 * cosZ;
 
-      // Perspective projection
       const focalLength = 750;
       const zOffset = z2 + focalLength;
       const scale = focalLength / Math.max(zOffset, 10);
@@ -512,7 +516,6 @@
       const cy = particleCanvas.height / 2;
       time += 1;
 
-      // Lerp mouse target for smooth parallax
       mouse.x += (mouse.targetX - mouse.x) * 0.05;
       mouse.y += (mouse.targetY - mouse.y) * 0.05;
 
@@ -541,10 +544,13 @@
           ringPoints.push(p);
         }
 
-        // Draw Ring Segments with 3D Depth Alpha Sorting
+        // Draw Ring Segments with Vibrant 3D Depth Alpha & Glowing Lines
         particleCtx.lineWidth = ring.width;
+        particleCtx.shadowBlur = 12;
+        particleCtx.shadowColor = ring.glowColor;
+
         if (ring.dashed) {
-          particleCtx.setLineDash([10, 8]);
+          particleCtx.setLineDash([12, 10]);
         } else {
           particleCtx.setLineDash([]);
         }
@@ -553,8 +559,8 @@
           const p1 = ringPoints[i];
           const p2 = ringPoints[i + 1];
 
-          // Compute depth factor (lines closer in -Z front are brighter than +Z back)
-          const depthAlpha = Math.min(Math.max((p1.scale - 0.45) * 0.65, 0.08), 0.45);
+          // Compute bright depth factor (lines in front are vivid, lines in back remain clearly visible)
+          const depthAlpha = Math.min(Math.max((p1.scale - 0.35) * 0.95, 0.28), 0.88);
           particleCtx.strokeStyle = ring.color.replace('opacity', depthAlpha.toFixed(2));
 
           particleCtx.beginPath();
@@ -563,6 +569,7 @@
           particleCtx.stroke();
         }
         particleCtx.setLineDash([]);
+        particleCtx.shadowBlur = 0;
 
         // Draw Orbiting Nodes & Light Pulses along Ring
         for (let n = 0; n < ring.nodes.length; n++) {
@@ -572,20 +579,23 @@
           const ny = Math.sin(nodeAngle) * ring.r;
           const np = project3D(nx, ny, 0, rotX, rotY, rotZ, cx, cy);
 
-          const nodeAlpha = Math.min(Math.max((np.scale - 0.3) * 0.8, 0.15), 0.85);
+          const nodeAlpha = Math.min(Math.max((np.scale - 0.3) * 0.9, 0.35), 0.95);
 
           // Glowing Node Dot
+          particleCtx.shadowBlur = 15;
+          particleCtx.shadowColor = ring.glowColor;
           particleCtx.beginPath();
-          particleCtx.arc(np.x, np.y, 3 * np.scale, 0, Math.PI * 2);
+          particleCtx.arc(np.x, np.y, 4.5 * np.scale, 0, Math.PI * 2);
           particleCtx.fillStyle = ring.color.replace('opacity', nodeAlpha.toFixed(2));
           particleCtx.fill();
 
           // Outer Glow Pulse Circle
           particleCtx.beginPath();
-          particleCtx.arc(np.x, np.y, (7 + Math.sin(time * 0.1 + n) * 3) * np.scale, 0, Math.PI * 2);
-          particleCtx.strokeStyle = ring.color.replace('opacity', (nodeAlpha * 0.4).toFixed(2));
-          particleCtx.lineWidth = 1;
+          particleCtx.arc(np.x, np.y, (9 + Math.sin(time * 0.1 + n) * 4) * np.scale, 0, Math.PI * 2);
+          particleCtx.strokeStyle = ring.color.replace('opacity', (nodeAlpha * 0.6).toFixed(2));
+          particleCtx.lineWidth = 1.4;
           particleCtx.stroke();
+          particleCtx.shadowBlur = 0;
 
           // Collect position for telemetry crosshairs
           if (n === 0) {
@@ -602,7 +612,6 @@
         const rotY = baseRotY + ring.tiltY;
         const rotZ = baseRotZ + ring.tiltZ;
 
-        // Position of globe center on ring
         const globeProgress = (time * g.orbitSpeed) % 1;
         const globeAngle = globeProgress * Math.PI * 2;
         const gCenterLocalX = Math.cos(globeAngle) * ring.r;
@@ -611,6 +620,9 @@
 
         const gCenterProj = project3D(gCenterLocalX, gCenterLocalY, gCenterLocalZ, rotX, rotY, rotZ, cx, cy);
         const selfRotY = time * g.selfRotSpeed;
+
+        particleCtx.shadowBlur = 10;
+        particleCtx.shadowColor = g.glowColor;
 
         // Draw Globe Latitude Lines (Horizontal Rings)
         for (let lat = 1; lat < g.latLines; lat++) {
@@ -625,14 +637,13 @@
             const lx = Math.cos(theta) * latR;
             const lz = Math.sin(theta) * latR;
 
-            // Globe point relative to center projected in 3D
             const gp = project3D(gCenterLocalX + lx, gCenterLocalY + latY, gCenterLocalZ + lz, rotX, rotY, rotZ, cx, cy);
             if (s === 0) particleCtx.moveTo(gp.x, gp.y);
             else particleCtx.lineTo(gp.x, gp.y);
           }
-          const globeAlpha = Math.min(Math.max((gCenterProj.scale - 0.4) * 0.5, 0.1), 0.4);
+          const globeAlpha = Math.min(Math.max((gCenterProj.scale - 0.35) * 0.85, 0.25), 0.75);
           particleCtx.strokeStyle = g.color.replace('opacity', globeAlpha.toFixed(2));
-          particleCtx.lineWidth = 0.9;
+          particleCtx.lineWidth = 1.2;
           particleCtx.stroke();
         }
 
@@ -651,18 +662,19 @@
             if (s === 0) particleCtx.moveTo(gp.x, gp.y);
             else particleCtx.lineTo(gp.x, gp.y);
           }
-          const globeAlpha = Math.min(Math.max((gCenterProj.scale - 0.4) * 0.45, 0.08), 0.38);
+          const globeAlpha = Math.min(Math.max((gCenterProj.scale - 0.35) * 0.8, 0.22), 0.70);
           particleCtx.strokeStyle = g.color.replace('opacity', globeAlpha.toFixed(2));
-          particleCtx.lineWidth = 0.8;
+          particleCtx.lineWidth = 1.1;
           particleCtx.stroke();
         }
+        particleCtx.shadowBlur = 0;
       }
 
-      // 3. Draw Telemetry Connecting Lines between Nodes (Cyber Security Reticle Aesthetic)
+      // 3. Draw Telemetry Connecting Lines between Nodes
       if (activeGlobePos.length >= 2) {
-        particleCtx.setLineDash([4, 6]);
-        particleCtx.strokeStyle = 'rgba(0, 243, 255, 0.15)';
-        particleCtx.lineWidth = 0.75;
+        particleCtx.setLineDash([6, 6]);
+        particleCtx.strokeStyle = 'rgba(0, 243, 255, 0.35)';
+        particleCtx.lineWidth = 1.0;
         particleCtx.beginPath();
         particleCtx.moveTo(activeGlobePos[0].x, activeGlobePos[0].y);
         for (let i = 1; i < activeGlobePos.length; i++) {

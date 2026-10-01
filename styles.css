@@ -7,6 +7,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
 :root {
+  /* ---------- UNIFIED PROPORTIONAL TYPOGRAPHY SYSTEM ---------- */
+  --font-h1: clamp(2.6rem, 5vw, 4.2rem);        /* Hero & Major H1 Headings */
+  --font-h2: clamp(1.9rem, 3.6vw, 2.7rem);       /* Section Titles (Home, About, Projects, Skills, Events, Resumes, Contact) */
+  --font-h3: clamp(1.35rem, 2.2vw, 1.75rem);     /* Card / Component Headings */
+  --font-h4: 1.15rem;                             /* Sub-card titles */
+  --font-body: 1.08rem;                          /* Primary Info & Paragraph Text (~17.3px) */
+  --font-body-lg: 1.22rem;                       /* Highlight / Hero Bio Lead Text */
+  --font-meta: 0.94rem;                          /* Badges, Dates, Tags, Sub-labels (~15px) */
+  --font-btn: 0.95rem;                           /* Button Labels */
+
   --cyan: #ff2d55;
   --cyan-dim: #cc2244;
   --cyan-dark: rgba(255, 45, 85, 0.08);
@@ -24,8 +34,9 @@
   --bg-card-solid: #0e0a12;
   --border-cyan: rgba(255, 45, 85, 0.10);
   --border-cyan-hover: rgba(255, 45, 85, 0.30);
-  --text-dim: rgba(220, 200, 210, 0.55);
-  --text-muted: rgba(220, 200, 210, 0.28);
+  --text-main: #f4f5f8;
+  --text-dim: rgba(238, 238, 248, 0.86);
+  --text-muted: rgba(215, 220, 235, 0.68);
   --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
   --font-display: 'Orbitron', sans-serif;
   --font-body: 'Space Grotesk', sans-serif;
@@ -1205,35 +1216,35 @@ section {
 
 .project-card h3 {
   font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--font-h3);
+  font-weight: 700;
   color: #fff;
   letter-spacing: 1px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .project-card-tech {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .tech-tag {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--font-meta);
   color: var(--green);
   background: var(--green-dark);
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: 50px;
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
 
 .project-card p {
-  font-size: 13px;
+  font-size: var(--font-body);
   color: var(--text-dim);
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 .project-cards.hidden {
@@ -1265,15 +1276,15 @@ section {
 }
 
 .skill-icon {
-  font-size: 30px;
+  font-size: 32px;
   margin-bottom: 14px;
   display: block;
 }
 
 .skill-card h3 {
   font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--font-h3);
+  font-weight: 700;
   color: #fff;
   letter-spacing: 1px;
   margin-bottom: 14px;
@@ -1328,15 +1339,15 @@ section {
 }
 
 .resume-card-icon {
-  font-size: 40px;
+  font-size: 42px;
   margin-bottom: 14px;
   display: block;
 }
 
 .resume-card h4 {
   font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--font-h3);
+  font-weight: 700;
   color: #fff;
   letter-spacing: 1px;
   margin-bottom: 16px;
@@ -1344,13 +1355,13 @@ section {
 
 .resume-card-actions {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   margin-top: auto;
 }
 
 .resume-card-actions .btn {
-  font-size: 11px;
-  padding: 8px 18px;
+  font-size: var(--font-btn);
+  padding: 10px 20px;
 }
 
 .resume-cards-empty {
