@@ -173,18 +173,20 @@
 
   function drawMatrix() {
     if (!matrixCtx) return;
-    matrixCtx.fillStyle = 'rgba(0, 0, 0, 0.06)';
+    matrixCtx.fillStyle = 'rgba(22, 17, 14, 0.08)';
     matrixCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
 
     columns.forEach(function (col) {
       var ch = getRandomChar();
-      var red = Math.floor(200 * col.brightness + 55);
-      matrixCtx.fillStyle = 'rgba(' + red + ', ' + Math.floor(30 * col.brightness) + ', ' + Math.floor(60 * col.brightness) + ', ' + col.brightness + ')';
+      var r = Math.floor(190 + 35 * col.brightness);
+      var g = Math.floor(160 + 25 * col.brightness);
+      var b = Math.floor(225 + 30 * col.brightness);
+      matrixCtx.fillStyle = 'rgba(' + r + ', ' + g + ', ' + b + ', ' + (col.brightness * 0.85) + ')';
       matrixCtx.font = col.fontSize + 'px monospace';
       matrixCtx.fillText(ch, col.x, col.y);
 
-      // brighter head
-      matrixCtx.fillStyle = 'rgba(255, 120, 150, ' + (col.brightness * 0.9) + ')';
+      // brighter silver-white / chrome head
+      matrixCtx.fillStyle = 'rgba(255, 248, 255, ' + (col.brightness * 0.95) + ')';
       matrixCtx.fillText(ch, col.x, col.y);
 
       col.y += col.speed * col.fontSize * 0.6;
@@ -355,6 +357,7 @@
     initMobileNav();
     initMouseGlow();
     initEventGallery();
+    initSkillsArcOrbit();
   }
 
   /* =========================================================
@@ -399,91 +402,67 @@
       mouse.targetY = (e.clientY - window.innerHeight / 2) * 0.0004;
     });
 
-    // 5 Tilted 3D Orbit Line Rings with vibrant multi-color glowing palettes
+    // 6 Tilted 3D Imaginary Orbit Line Rings (pure rotating geometric trajectories, no planet bodies)
     const orbitRings = [
       {
-        r: 240,
-        tiltX: 1.1, tiltY: 0.5, tiltZ: 0.2,
-        speed: 0.008,
-        color: 'rgba(255, 45, 85, opacity)',
-        glowColor: '#ff2d55',
-        width: 2.4,
-        dashed: false,
-        nodes: [0.1, 0.45, 0.8]
-      },
-      {
-        r: 380,
-        tiltX: -0.7, tiltY: 1.2, tiltZ: -0.4,
-        speed: -0.006,
-        color: 'rgba(0, 243, 255, opacity)',
-        glowColor: '#00f3ff',
+        r: 220,
+        tiltX: 1.15, tiltY: 0.55, tiltZ: 0.2,
+        speed: 0.007,
+        color: 'rgba(197, 166, 235, opacity)',
+        glowColor: '#c5a6eb',
         width: 2.2,
-        dashed: true,
-        nodes: [0.2, 0.6, 0.9]
-      },
-      {
-        r: 560,
-        tiltX: 1.35, tiltY: -0.3, tiltZ: 0.8,
-        speed: 0.004,
-        color: 'rgba(255, 187, 0, opacity)',
-        glowColor: '#ffbb00',
-        width: 2.8,
         dashed: false,
-        nodes: [0.05, 0.35, 0.7]
+        hasPulse: true
       },
       {
-        r: 750,
-        tiltX: -0.45, tiltY: 0.75, tiltZ: 1.1,
-        speed: -0.003,
-        color: 'rgba(0, 255, 160, opacity)',
-        glowColor: '#00ffc8',
-        width: 2.0,
-        dashed: false,
-        nodes: [0.15, 0.5, 0.85]
-      },
-      {
-        r: 950,
-        tiltX: 0.9, tiltY: -0.9, tiltZ: -0.5,
-        speed: 0.002,
-        color: 'rgba(168, 85, 247, opacity)',
-        glowColor: '#a855f7',
+        r: 360,
+        tiltX: -0.75, tiltY: 1.25, tiltZ: -0.35,
+        speed: -0.005,
+        color: 'rgba(235, 230, 245, opacity)',
+        glowColor: '#ffffff',
         width: 1.8,
         dashed: true,
-        nodes: [0.3, 0.75]
-      }
-    ];
-
-    // 3D Wireframe Globe Definition (Latitude/Longitude Circles)
-    const wireframeGlobes = [
-      {
-        ringIndex: 1, // Attached to Ring 2
-        radius: 80,
-        orbitSpeed: 0.006,
-        selfRotSpeed: 0.015,
-        latLines: 7,
-        lonLines: 10,
-        color: 'rgba(0, 243, 255, opacity)',
-        glowColor: '#00f3ff'
+        hasPulse: false
       },
       {
-        ringIndex: 0, // Attached to Ring 1
-        radius: 55,
-        orbitSpeed: -0.008,
-        selfRotSpeed: 0.02,
-        latLines: 6,
-        lonLines: 8,
-        color: 'rgba(255, 45, 85, opacity)',
-        glowColor: '#ff2d55'
+        r: 540,
+        tiltX: 1.4, tiltY: -0.35, tiltZ: 0.75,
+        speed: 0.0035,
+        color: 'rgba(217, 180, 143, opacity)',
+        glowColor: '#d9b48f',
+        width: 2.4,
+        dashed: false,
+        hasPulse: true
       },
       {
-        ringIndex: 3, // Attached to Ring 4
-        radius: 105,
-        orbitSpeed: 0.003,
-        selfRotSpeed: 0.01,
-        latLines: 8,
-        lonLines: 12,
-        color: 'rgba(255, 187, 0, opacity)',
-        glowColor: '#ffbb00'
+        r: 720,
+        tiltX: -0.5, tiltY: 0.8, tiltZ: 1.05,
+        speed: -0.0028,
+        color: 'rgba(179, 136, 235, opacity)',
+        glowColor: '#b388eb',
+        width: 1.6,
+        dashed: true,
+        hasPulse: false
+      },
+      {
+        r: 920,
+        tiltX: 0.95, tiltY: -0.85, tiltZ: -0.45,
+        speed: 0.002,
+        color: 'rgba(186, 147, 108, opacity)',
+        glowColor: '#ba936c',
+        width: 1.6,
+        dashed: false,
+        hasPulse: true
+      },
+      {
+        r: 1140,
+        tiltX: -1.2, tiltY: 0.4, tiltZ: 0.6,
+        speed: -0.0015,
+        color: 'rgba(197, 166, 235, opacity)',
+        glowColor: '#c5a6eb',
+        width: 1.4,
+        dashed: true,
+        hasPulse: false
       }
     ];
 
@@ -522,8 +501,6 @@
       const baseRotX = 0.35 + mouse.y;
       const baseRotY = time * 0.0015 + mouse.x;
       const baseRotZ = 0.15;
-
-      const activeGlobePos = [];
 
       // 1. Draw 3D Orbit Line Rings
       for (let rIdx = 0; rIdx < orbitRings.length; rIdx++) {
@@ -571,117 +548,24 @@
         particleCtx.setLineDash([]);
         particleCtx.shadowBlur = 0;
 
-        // Draw Orbiting Nodes & Light Pulses along Ring
-        for (let n = 0; n < ring.nodes.length; n++) {
-          const progress = (ring.nodes[n] + time * ring.speed) % 1;
+        // Subtle traveling light photon along the ring trajectory (pure imaginary signal)
+        if (ring.hasPulse) {
+          const progress = (time * ring.speed * 2) % 1;
           const nodeAngle = progress * Math.PI * 2;
           const nx = Math.cos(nodeAngle) * ring.r;
           const ny = Math.sin(nodeAngle) * ring.r;
           const np = project3D(nx, ny, 0, rotX, rotY, rotZ, cx, cy);
 
-          const nodeAlpha = Math.min(Math.max((np.scale - 0.3) * 0.9, 0.35), 0.95);
+          const nodeAlpha = Math.min(Math.max((np.scale - 0.3) * 0.9, 0.3), 0.9);
 
-          // Glowing Node Dot
-          particleCtx.shadowBlur = 15;
+          particleCtx.shadowBlur = 10;
           particleCtx.shadowColor = ring.glowColor;
           particleCtx.beginPath();
-          particleCtx.arc(np.x, np.y, 4.5 * np.scale, 0, Math.PI * 2);
+          particleCtx.arc(np.x, np.y, 2.8 * np.scale, 0, Math.PI * 2);
           particleCtx.fillStyle = ring.color.replace('opacity', nodeAlpha.toFixed(2));
           particleCtx.fill();
-
-          // Outer Glow Pulse Circle
-          particleCtx.beginPath();
-          particleCtx.arc(np.x, np.y, (9 + Math.sin(time * 0.1 + n) * 4) * np.scale, 0, Math.PI * 2);
-          particleCtx.strokeStyle = ring.color.replace('opacity', (nodeAlpha * 0.6).toFixed(2));
-          particleCtx.lineWidth = 1.4;
-          particleCtx.stroke();
           particleCtx.shadowBlur = 0;
-
-          // Collect position for telemetry crosshairs
-          if (n === 0) {
-            activeGlobePos.push({ x: np.x, y: np.y, alpha: nodeAlpha });
-          }
         }
-      }
-
-      // 2. Draw 3D Wireframe Globes / Spheres
-      for (let gIdx = 0; gIdx < wireframeGlobes.length; gIdx++) {
-        const g = wireframeGlobes[gIdx];
-        const ring = orbitRings[g.ringIndex];
-        const rotX = baseRotX + ring.tiltX;
-        const rotY = baseRotY + ring.tiltY;
-        const rotZ = baseRotZ + ring.tiltZ;
-
-        const globeProgress = (time * g.orbitSpeed) % 1;
-        const globeAngle = globeProgress * Math.PI * 2;
-        const gCenterLocalX = Math.cos(globeAngle) * ring.r;
-        const gCenterLocalY = Math.sin(globeAngle) * ring.r;
-        const gCenterLocalZ = 0;
-
-        const gCenterProj = project3D(gCenterLocalX, gCenterLocalY, gCenterLocalZ, rotX, rotY, rotZ, cx, cy);
-        const selfRotY = time * g.selfRotSpeed;
-
-        particleCtx.shadowBlur = 10;
-        particleCtx.shadowColor = g.glowColor;
-
-        // Draw Globe Latitude Lines (Horizontal Rings)
-        for (let lat = 1; lat < g.latLines; lat++) {
-          const phi = (lat / g.latLines) * Math.PI - Math.PI / 2;
-          const latR = Math.cos(phi) * g.radius;
-          const latY = Math.sin(phi) * g.radius;
-
-          const latSegments = 30;
-          particleCtx.beginPath();
-          for (let s = 0; s <= latSegments; s++) {
-            const theta = (s / latSegments) * Math.PI * 2 + selfRotY;
-            const lx = Math.cos(theta) * latR;
-            const lz = Math.sin(theta) * latR;
-
-            const gp = project3D(gCenterLocalX + lx, gCenterLocalY + latY, gCenterLocalZ + lz, rotX, rotY, rotZ, cx, cy);
-            if (s === 0) particleCtx.moveTo(gp.x, gp.y);
-            else particleCtx.lineTo(gp.x, gp.y);
-          }
-          const globeAlpha = Math.min(Math.max((gCenterProj.scale - 0.35) * 0.85, 0.25), 0.75);
-          particleCtx.strokeStyle = g.color.replace('opacity', globeAlpha.toFixed(2));
-          particleCtx.lineWidth = 1.2;
-          particleCtx.stroke();
-        }
-
-        // Draw Globe Longitude Lines (Vertical Meridian Rings)
-        for (let lon = 0; lon < g.lonLines; lon++) {
-          const lonAngle = (lon / g.lonLines) * Math.PI + selfRotY;
-          const lonSegments = 30;
-          particleCtx.beginPath();
-          for (let s = 0; s <= lonSegments; s++) {
-            const theta = (s / lonSegments) * Math.PI * 2;
-            const lx = Math.cos(lonAngle) * Math.cos(theta) * g.radius;
-            const ly = Math.sin(theta) * g.radius;
-            const lz = Math.sin(lonAngle) * Math.cos(theta) * g.radius;
-
-            const gp = project3D(gCenterLocalX + lx, gCenterLocalY + ly, gCenterLocalZ + lz, rotX, rotY, rotZ, cx, cy);
-            if (s === 0) particleCtx.moveTo(gp.x, gp.y);
-            else particleCtx.lineTo(gp.x, gp.y);
-          }
-          const globeAlpha = Math.min(Math.max((gCenterProj.scale - 0.35) * 0.8, 0.22), 0.70);
-          particleCtx.strokeStyle = g.color.replace('opacity', globeAlpha.toFixed(2));
-          particleCtx.lineWidth = 1.1;
-          particleCtx.stroke();
-        }
-        particleCtx.shadowBlur = 0;
-      }
-
-      // 3. Draw Telemetry Connecting Lines between Nodes
-      if (activeGlobePos.length >= 2) {
-        particleCtx.setLineDash([6, 6]);
-        particleCtx.strokeStyle = 'rgba(0, 243, 255, 0.35)';
-        particleCtx.lineWidth = 1.0;
-        particleCtx.beginPath();
-        particleCtx.moveTo(activeGlobePos[0].x, activeGlobePos[0].y);
-        for (let i = 1; i < activeGlobePos.length; i++) {
-          particleCtx.lineTo(activeGlobePos[i].x, activeGlobePos[i].y);
-        }
-        particleCtx.stroke();
-        particleCtx.setLineDash([]);
       }
     }
 
@@ -702,7 +586,7 @@
 
           particleCtx.beginPath();
           particleCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          particleCtx.fillStyle = 'rgba(255, 45, 85, 0.4)';
+          particleCtx.fillStyle = 'rgba(197, 166, 235, 0.45)';
           particleCtx.fill();
 
           for (var j = i + 1; j < particles.length; j++) {
@@ -714,7 +598,7 @@
               particleCtx.beginPath();
               particleCtx.moveTo(p.x, p.y);
               particleCtx.lineTo(q.x, q.y);
-              particleCtx.strokeStyle = 'rgba(255, 45, 85, ' + (1 - dist / 140) * 0.2 + ')';
+              particleCtx.strokeStyle = 'rgba(197, 166, 235, ' + (1 - dist / 140) * 0.22 + ')';
               particleCtx.lineWidth = 0.5;
               particleCtx.stroke();
             }
@@ -833,16 +717,379 @@
   }
 
   /* =========================================================
-   *  5d. SKILL BARS
+   *  5d. SKILLS ARC ORBIT ENGINE
+   *  Rotating circular arc showcase matching user reference
    * ========================================================= */
-  function initSkillBars() {
-    var fills = document.querySelectorAll('.skill-fill');
-    fills.forEach(function (el) {
-      var level = el.getAttribute('data-level') || 0;
+  function initSkillsArcOrbit() {
+    var stage = document.getElementById('skills-arc-stage');
+    var badgesContainer = document.getElementById('skills-arc-badges');
+    var centerDisplay = document.getElementById('skills-center-display');
+    var prevBtn = document.getElementById('skills-prev-btn');
+    var nextBtn = document.getElementById('skills-next-btn');
+    var autoplayBtn = document.getElementById('skills-autoplay-toggle');
+
+    if (!stage || !badgesContainer || !centerDisplay) return;
+
+    // Skills Dataset with high-resolution vector SVGs
+    var allSkills = [
+      {
+        id: 'wazuh',
+        name: 'Wazuh SIEM',
+        cat: 'soc',
+        catLabel: 'SOC & SIEM',
+        level: 94,
+        levelBadge: 'Production Deployed @ C-DAC',
+        desc: 'Built full Wazuh SIEM cluster and dashboard from scratch at C-DAC Delhi. Monitored 35+ on-premise endpoint devices, configured log indexers, designed custom alert decoders, and executed automated incident response.',
+        tags: ['SIEM Dashboard', '35+ Endpoints', 'Rule Tuning', 'Log Ingestion', 'Incident Triage'],
+        color: '#00a4e4',
+        svg: '<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#0b1e2e"/><path d="M32 8L50 18V36L32 54L14 36V18L32 8Z" stroke="#00a4e4" stroke-width="2.5" fill="rgba(0,164,228,0.18)"/><path d="M22 25L28 41L32 30L36 41L42 25" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      },
+      {
+        id: 'kali',
+        name: 'Kali Linux',
+        cat: 'offensive',
+        catLabel: 'OFFENSIVE OS',
+        level: 95,
+        levelBadge: 'Primary Battle Station',
+        desc: 'Daily driver offensive OS. Deep proficiency in the complete security auditing toolkit, kernel customization, privilege escalation scripts, payload handling, and stealth operations.',
+        tags: ['Offensive OS', 'Privilege Escalation', 'Toolchains', 'Kernel Tuning'],
+        color: '#557bf8',
+        svg: '<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#0d1b2a"/><path d="M32 10C24 10 18 16 18 22C18 29 25 31 22 38C20 42 16 43 14 45C18 47 24 45 28 41C31 38 33 34 32 30C35 34 40 37 46 37C42 33 40 30 40 26C45 27 50 25 50 22C50 16 42 10 32 10Z" fill="#557bf8"/><circle cx="28" cy="18" r="2.5" fill="#ffffff"/><path d="M16 48C24 53 40 53 48 48" stroke="#557bf8" stroke-width="2.5" stroke-linecap="round"/></svg>'
+      },
+      {
+        id: 'burp',
+        name: 'Burp Suite',
+        cat: 'offensive',
+        catLabel: 'WEB PENTESTING',
+        level: 90,
+        levelBadge: 'OWASP Top 10 Auditor',
+        desc: 'Extensive hands-on web pentesting and bug bounty audits. Skilled in Proxy intercept, Repeater exploitation, Intruder fuzzing, Match & Replace, macro authorization auditing, and vulnerability reporting.',
+        tags: ['Proxy Intercept', 'Repeater', 'Intruder', 'SQLi / XSS', 'Bug Bounty'],
+        color: '#ff6633',
+        svg: '<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#26170d"/><path d="M32 8L52 19.5V42.5L32 54L12 42.5V19.5L32 8Z" fill="#ff6633"/><path d="M25 20H37C40 20 42 22 42 25C42 27.5 40.5 29 38 29.5C41 30.2 43 32.5 43 35.5C43 39 40 41 36 41H25V20Z" fill="#ffffff" fill-opacity="0.95"/><path d="M30 24V28H35C36.5 28 37.5 27.2 37.5 26C37.5 24.8 36.5 24 35 24H30ZM30 33V37H35.5C37 37 38.2 36.1 38.2 35C38.2 33.9 37 33 35.5 33H30Z" fill="#ff6633"/></svg>'
+      },
+      {
+        id: 'wireshark',
+        name: 'Wireshark',
+        cat: 'networking',
+        catLabel: 'PACKET ANALYSIS',
+        level: 92,
+        levelBadge: 'Deep Packet Inspection',
+        desc: 'Advanced packet inspection, stream reconstruction, and protocol diagnostics. Captured and audited network flows at Solitaire Infosys, identifying unauthorized scans and protocol anomalies.',
+        tags: ['PCAP Forensics', 'TCP Stream', 'Protocol Debug', 'Traffic Analysis'],
+        color: '#167bc4',
+        svg: '<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#0a192f"/><path d="M16 44C20 44 24 41 28 35C34 26 38 14 44 12C44 24 38 38 48 44H16Z" fill="#167bc4"/><path d="M12 48C22 46 30 49 40 47C46 46 50 48 52 48" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/></svg>'
+      },
+      {
+        id: 'nmap',
+        name: 'Nmap',
+        cat: 'offensive',
+        catLabel: 'NETWORK RECON',
+        level: 92,
+        levelBadge: 'Network Recon Master',
+        desc: 'Port discovery, stealth SYN scanning, version fingerprinting, firewall evasion techniques, and custom script execution using Nmap Scripting Engine (NSE) across complex subnets.',
+        tags: ['Port Scanning', 'NSE Scripts', 'OS Detection', 'Firewall Evasion'],
+        color: '#2c5aa0',
+        svg: '<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#0d1f33"/><circle cx="32" cy="32" r="22" stroke="#2c5aa0" stroke-width="2.5" fill="rgba(44,90,160,0.18)"/><circle cx="32" cy="32" r="14" stroke="#2c5aa0" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="32" cy="32" r="6" fill="#00e5ff"/><path d="M32 10V54M10 32H54" stroke="#2c5aa0" stroke-width="1.5"/><path d="M32 32L46 18" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/></svg>'
+      },
+      {
+        id: 'metasploit',
+        name: 'Metasploit',
+        cat: 'offensive',
+        catLabel: 'EXPLOITATION',
+        level: 86,
+        levelBadge: 'Exploit Framework',
+        desc: 'Payload generation with MSFvenom, multi-handler configuration, vulnerability verification, and post-exploitation privilege escalations in simulated and CTF environments.',
+        tags: ['MSFvenom', 'Meterpreter', 'Payload Gen', 'Post-Exploitation'],
+        color: '#294374',
+        svg: '<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#101826"/><path d="M32 10L50 20V38C50 46 42 52 32 55C22 52 14 46 14 38V20L32 10Z" fill="#294374" stroke="#4874b5" stroke-width="2"/><path d="M22 24L32 36L42 24V40H38V30L32 38L26 30V40H22V24Z" fill="#ffffff"/></svg>'
+      },
+      {
+        id: 'python',
+        name: 'Python',
+        cat: 'tools',
+        catLabel: 'PROGRAMMING & DEV',
+        level: 90,
+        levelBadge: 'Security Tool Architect',
+        desc: 'Engineered production security tooling including the patent-published Keystroke Dynamics Biometrics system, CyberNet unified scanner pipeline, SMS Kavach fraud detection, and custom exploitation scripts.',
+        tags: ['Security Scripting', 'ML for Security', 'Automation', 'Custom Scanners'],
+        color: '#ffd43b',
+        svg: '<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#1a1c23"/><path d="M31.5 12C23 12 23.5 15.7 23.5 15.7L23.5 19.5H32V20.8H20.2C16 20.8 14 23.3 14 27.5C14 31.7 17.5 31.5 17.5 31.5H20V28C20 25.5 22.5 25.5 22.5 25.5H32.2C34.8 25.5 35 23 35 23V15.5C35 15.5 35 12 31.5 12ZM27.8 15C28.7 15 29.4 15.7 29.4 16.6C29.4 17.5 28.7 18.2 27.8 18.2C26.9 18.2 26.2 17.5 26.2 16.6C26.2 15.7 26.9 15 27.8 15Z" fill="#3776ab"/><path d="M32.5 52C41 52 40.5 48.3 40.5 48.3L40.5 44.5H32V43.2H43.8C48 43.2 50 40.7 50 36.5C50 32.3 46.5 32.5 46.5 32.5H44V36C44 38.5 41.5 38.5 41.5 38.5H31.8C29.2 38.5 29 41 29 41V48.5C29 48.5 29 52 32.5 52ZM36.2 49C35.3 49 34.6 48.3 34.6 47.4C34.6 46.5 35.3 45.8 36.2 45.8C37.1 45.8 37.8 46.5 37.8 47.4C37.8 48.3 37.1 49 36.2 49Z" fill="#ffd43b"/></svg>'
+      },
+      {
+        id: 'linux',
+        name: 'Linux & Bash',
+        cat: 'tools',
+        catLabel: 'SYSTEMS & SCRIPTING',
+        level: 92,
+        levelBadge: 'System Hardening Specialist',
+        desc: 'Advanced system administration, shell scripting, permission auditing, automated cron pipelines, process monitoring, and server hardening on Ubuntu, Debian, and Kali.',
+        tags: ['Bash Scripting', 'Server Hardening', 'Cron Jobs', 'CLI Mastery'],
+        color: '#fbc02d',
+        svg: '<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#1b1c1d"/><rect x="12" y="14" width="40" height="36" rx="6" stroke="#fbc02d" stroke-width="2" fill="rgba(251,192,45,0.08)"/><path d="M20 26L27 32L20 38" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="30" y1="38" x2="40" y2="38" stroke="#fbc02d" stroke-width="2.5" stroke-linecap="round"/></svg>'
+      },
+      {
+        id: 'owasp',
+        name: 'OWASP Top 10',
+        cat: 'offensive',
+        catLabel: 'APPLICATION SECURITY',
+        level: 92,
+        levelBadge: 'Web Security Defense',
+        desc: 'In-depth audit methodology targeting SQL Injection, Cross-Site Scripting (XSS), IDOR, CSRF, broken authentication, and security misconfigurations in modern applications.',
+        tags: ['SQLi', 'XSS', 'IDOR', 'CSRF', 'SSRF', 'Audit Reports'],
+        color: '#00e5ff',
+        svg: '<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#0a1d26"/><path d="M32 10L48 18V34C48 44 41 51 32 54C23 51 16 44 16 34V18L32 10Z" stroke="#00e5ff" stroke-width="2.5" fill="rgba(0,229,255,0.14)"/><rect x="26" y="27" width="12" height="10" rx="2" fill="#00e5ff"/><path d="M28 27V23C28 20.8 29.8 19 32 19C34.2 19 36 20.8 36 23V27" stroke="#00e5ff" stroke-width="2"/></svg>'
+      },
+      {
+        id: 'networking',
+        name: 'TCP/IP & Networking',
+        cat: 'networking',
+        catLabel: 'INFRASTRUCTURE',
+        level: 88,
+        levelBadge: 'Network Architecture',
+        desc: 'Configured enterprise subnets, routing policies, and switches at Solitaire Infosys. In-depth understanding of OSI layers, VLANs, NAT, DNS/DHCP infrastructure, and firewall rules.',
+        tags: ['TCP/IP', 'Subnetting', 'Routing', 'Firewall Rules', 'VLANs'],
+        color: '#c5a6eb',
+        svg: '<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#1e1428"/><circle cx="32" cy="18" r="6" fill="#c5a6eb"/><circle cx="18" cy="44" r="6" fill="#c5a6eb"/><circle cx="46" cy="44" r="6" fill="#c5a6eb"/><line x1="32" y1="24" x2="18" y2="38" stroke="#c5a6eb" stroke-width="2"/><line x1="32" y1="24" x2="46" y2="38" stroke="#c5a6eb" stroke-width="2"/><line x1="24" y1="44" x2="40" y2="44" stroke="#c5a6eb" stroke-width="2" stroke-dasharray="2 3"/></svg>'
+      },
+      {
+        id: 'docker',
+        name: 'Docker',
+        cat: 'tools',
+        catLabel: 'CONTAINERS',
+        level: 82,
+        levelBadge: 'Containerized Labs',
+        desc: 'Containerizing vulnerable pentesting labs, CTF challenges, microservices, and setting up reproducible Wazuh indexer test nodes with container network isolation.',
+        tags: ['Containers', 'Lab Setups', 'Isolation', 'DevSecOps'],
+        color: '#2496ed',
+        svg: '<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#0b1b2b"/><path d="M14 36H50C50 36 49 46 36 46C24 46 16 41 14 36Z" fill="#2496ed"/><path d="M46 34C48 30 52 28 54 28C54 31 52 33 50 34H46Z" fill="#2496ed"/><rect x="22" y="29" width="4" height="4" fill="#2496ed"/><rect x="28" y="29" width="4" height="4" fill="#2496ed"/><rect x="34" y="29" width="4" height="4" fill="#2496ed"/><rect x="28" y="23" width="4" height="4" fill="#2496ed"/><rect x="34" y="23" width="4" height="4" fill="#2496ed"/></svg>'
+      },
+      {
+        id: 'nuclei',
+        name: 'Nikto & Nuclei',
+        cat: 'offensive',
+        catLabel: 'AUTOMATED SCANNING',
+        level: 85,
+        levelBadge: 'Automated Vulnerability Scanning',
+        desc: 'High-speed automated scanning for misconfigurations, outdated software, SSL/TLS weaknesses with Nikto, and template-based CVE bug discovery with Nuclei.',
+        tags: ['Nikto', 'Nuclei', 'Template Hunting', 'CVE Detection'],
+        color: '#b388eb',
+        svg: '<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#1d132b"/><circle cx="32" cy="32" r="20" stroke="#b388eb" stroke-width="2" stroke-dasharray="4 4" fill="rgba(179,136,235,0.12)"/><circle cx="32" cy="32" r="8" fill="#b388eb"/><path d="M32 12V24M32 40V52M12 32H24M40 32H52" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>'
+      }
+    ];
+
+    var currentCat = 'all';
+    var filteredSkills = allSkills.slice();
+    var activeIdx = 0;
+    var autoPlayTimer = null;
+    var isAutoPlaying = true;
+
+    // Elements inside Center Display
+    var logoBox = document.getElementById('skills-center-logo');
+    var titleEl = document.getElementById('skills-center-title');
+    var catEl = document.getElementById('skills-center-cat');
+    var badgeEl = document.getElementById('skills-center-level-badge');
+    var pctEl = document.getElementById('skills-center-pct');
+    var meterFill = document.getElementById('skills-center-meter-fill');
+    var descEl = document.getElementById('skills-center-desc');
+    var tagsEl = document.getElementById('skills-center-tags');
+    var backdropEl = document.getElementById('skills-center-backdrop');
+
+    // Create Badges DOM
+    function renderBadges() {
+      badgesContainer.innerHTML = '';
+      filteredSkills.forEach(function (skill, i) {
+        var badge = document.createElement('div');
+        badge.className = 'skill-arc-badge' + (i === activeIdx ? ' active' : '');
+        badge.setAttribute('data-index', i);
+        badge.setAttribute('title', skill.name);
+        badge.innerHTML = skill.svg;
+        badge.addEventListener('click', function (e) {
+          e.stopPropagation();
+          setActiveIndex(i);
+        });
+        badgesContainer.appendChild(badge);
+      });
+      updateBadgePositions();
+    }
+
+    // Geometry Calculation along the Arc
+    function updateBadgePositions() {
+      var stageW = stage.clientWidth || 800;
+      var stageH = stage.clientHeight || 520;
+
+      var cx = stageW / 2;
+      var cy = stageH * 0.86;
+      var radius = Math.min(stageW * 0.42, stageH * 0.65);
+      var apexAngle = -Math.PI / 2; // -90 deg (Top Center)
+
+      var badgeEls = badgesContainer.querySelectorAll('.skill-arc-badge');
+      var total = filteredSkills.length;
+      if (!total) return;
+
+      // Angular step between visible badges on the arc
+      var angleStep = Math.min(0.34, (Math.PI * 0.85) / Math.max(total - 1, 1));
+
+      badgeEls.forEach(function (el, i) {
+        var diff = i - activeIdx;
+        // Wrap shortest path
+        while (diff > total / 2) diff -= total;
+        while (diff < -total / 2) diff += total;
+
+        var angle = apexAngle + diff * angleStep;
+
+        // Is badge within visible front arc (~180 deg)?
+        var isVisible = Math.abs(diff) <= 4;
+
+        if (isVisible) {
+          var x = cx + radius * Math.cos(angle);
+          var y = cy + radius * Math.sin(angle);
+
+          var isApex = (i === activeIdx);
+          var scale = isApex ? 1.25 : Math.max(0.72, 1 - Math.abs(diff) * 0.1);
+          var opacity = isApex ? 1.0 : Math.max(0.4, 0.95 - Math.abs(diff) * 0.16);
+
+          el.style.display = 'flex';
+          el.style.left = x + 'px';
+          el.style.top = y + 'px';
+          el.style.transform = 'scale(' + scale + ')';
+          el.style.opacity = opacity;
+          el.style.zIndex = isApex ? '20' : (10 - Math.abs(diff));
+
+          if (isApex) {
+            el.classList.add('active');
+          } else {
+            el.classList.remove('active');
+          }
+        } else {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+        }
+      });
+    }
+
+    // Update Center Display Content
+    function updateCenterDisplay(skill) {
+      if (!skill) return;
+
+      // Smooth transition
+      centerDisplay.style.opacity = '0.7';
+      centerDisplay.style.transform = 'translateX(-50%) scale(0.98)';
+
       setTimeout(function () {
-        el.style.width = level + '%';
-      }, 300);
+        if (logoBox) logoBox.innerHTML = skill.svg;
+        if (titleEl) titleEl.textContent = skill.name;
+        if (catEl) catEl.textContent = skill.catLabel;
+        if (badgeEl) badgeEl.textContent = skill.levelBadge;
+        if (pctEl) pctEl.textContent = skill.level + '%';
+        if (meterFill) meterFill.style.width = skill.level + '%';
+        if (descEl) descEl.textContent = skill.desc;
+
+        if (tagsEl) {
+          tagsEl.innerHTML = skill.tags.map(function (t) {
+            return '<span class="skill-tag">' + t + '</span>';
+          }).join('');
+        }
+
+        if (backdropEl) {
+          backdropEl.style.background = 'radial-gradient(circle at center, ' + skill.color + '33 0%, ' + skill.color + '15 45%, transparent 75%)';
+        }
+
+        centerDisplay.style.opacity = '1';
+        centerDisplay.style.transform = 'translateX(-50%) scale(1)';
+      }, 120);
+    }
+
+    function setActiveIndex(idx) {
+      if (!filteredSkills.length) return;
+      activeIdx = (idx + filteredSkills.length) % filteredSkills.length;
+      updateBadgePositions();
+      updateCenterDisplay(filteredSkills[activeIdx]);
+    }
+
+    function nextSkill() {
+      setActiveIndex(activeIdx + 1);
+    }
+
+    function prevSkill() {
+      setActiveIndex(activeIdx - 1);
+    }
+
+    // Controls listeners
+    if (prevBtn) prevBtn.addEventListener('click', prevSkill);
+    if (nextBtn) nextBtn.addEventListener('click', nextSkill);
+
+    // Auto Play
+    function startAutoplay() {
+      stopAutoplay();
+      isAutoPlaying = true;
+      if (autoplayBtn) {
+        autoplayBtn.classList.remove('paused');
+        var text = autoplayBtn.querySelector('.autoplay-text');
+        if (text) text.textContent = 'AUTO-ROTATING';
+      }
+      autoPlayTimer = setInterval(nextSkill, 3500);
+    }
+
+    function stopAutoplay() {
+      isAutoPlaying = false;
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+      }
+      if (autoplayBtn) {
+        autoplayBtn.classList.add('paused');
+        var text = autoplayBtn.querySelector('.autoplay-text');
+        if (text) text.textContent = 'PAUSED';
+      }
+    }
+
+    if (autoplayBtn) {
+      autoplayBtn.addEventListener('click', function () {
+        if (isAutoPlaying) stopAutoplay();
+        else startAutoplay();
+      });
+    }
+
+    // Pause on stage hover
+    var wrapper = document.getElementById('skills-arc-wrapper');
+    if (wrapper) {
+      wrapper.addEventListener('mouseenter', function () {
+        if (isAutoPlaying) {
+          if (autoPlayTimer) clearInterval(autoPlayTimer);
+        }
+      });
+      wrapper.addEventListener('mouseleave', function () {
+        if (isAutoPlaying) {
+          autoPlayTimer = setInterval(nextSkill, 3500);
+        }
+      });
+    }
+
+    // Touch Swipe support
+    var touchStartX = 0;
+    stage.addEventListener('touchstart', function (e) {
+      touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+
+    stage.addEventListener('touchend', function (e) {
+      var touchEndX = e.changedTouches[0].clientX;
+      var diffX = touchEndX - touchStartX;
+      if (Math.abs(diffX) > 40) {
+        if (diffX > 0) prevSkill();
+        else nextSkill();
+      }
+    }, { passive: true });
+
+    // Resize listener
+    window.addEventListener('resize', function () {
+      updateBadgePositions();
     });
+
+    // Initialize
+    renderBadges();
+    updateCenterDisplay(filteredSkills[0]);
+    startAutoplay();
   }
 
   /* =========================================================
@@ -880,11 +1127,11 @@
     {
       id: 'p1',
       title: 'Keystroke Dynamics Authentication',
-      short: 'Behavioral security layer using typing rhythm analysis with 90%+ anomaly detection accuracy. Patent Filed.',
-      desc: 'Built a passive, zero-interaction security layer for servers and enterprise endpoints that continuously profiles each user\u2019s typing rhythm, dwell time, and flight time. Creates a per-user behavioral baseline and flags or blocks sessions with deviating patterns \u2014 defending against credential theft and insider threats. This project has been filed for a patent recognizing its innovative approach to behavioral biometric authentication.',
+      short: 'Behavioral security layer using typing rhythm analysis with 90%+ anomaly detection accuracy. Patent Published.',
+      desc: 'Built a passive, zero-interaction security layer for servers and enterprise endpoints that continuously profiles each user\u2019s typing rhythm, dwell time, and flight time. Creates a per-user behavioral baseline and flags or blocks sessions with deviating patterns \u2014 defending against credential theft and insider threats. This project has a published patent recognizing its innovative approach to behavioral biometric authentication.',
       tech: ['Python', 'ML', 'Isolation Forest', 'AES-256'],
-      features: ['90%+ anomaly detection accuracy', 'Per-user behavioral baseline profiling', 'AES-256 encrypted biometric templates', 'Adaptive drift detection & re-enrollment', 'Real-time session monitoring', 'Patent Filed \u2014 Innovative behavioral authentication'],
-      patentFiled: true,
+      features: ['90%+ anomaly detection accuracy', 'Per-user behavioral baseline profiling', 'AES-256 encrypted biometric templates', 'Adaptive drift detection & re-enrollment', 'Real-time session monitoring', 'Patent Published \u2014 Innovative behavioral authentication'],
+      patentPublished: true,
       screenshots: [],
       howItWorks: [
         { img: 'PICTURES/KEYSTRock/1 main page .png', caption: 'Main Dashboard', desc: 'The landing interface of the Keystroke Dynamics system — providing access to enrollment, testing, and model training modules.' },
@@ -1007,17 +1254,17 @@
       if (proj.img) {
         html += '<div class="project-card-img-wrap">';
         html += '<img src="' + escHtml(proj.img) + '" alt="' + escHtml(proj.title) + '" class="project-card-img">';
-        if (proj.patentFiled) {
-          html += '<div class="patent-badge-card"><span class="patent-icon">📜</span> PATENT FILED</div>';
+        if (proj.patentPublished || proj.patentFiled) {
+          html += '<div class="patent-badge-card"><span class="patent-icon">📜</span> PATENT PUBLISHED</div>';
         }
         html += '</div>';
-      } else if (proj.patentFiled) {
-        html += '<div class="project-card-img-wrap no-img"><div class="patent-badge-card"><span class="patent-icon">📜</span> PATENT FILED</div></div>';
+      } else if (proj.patentPublished || proj.patentFiled) {
+        html += '<div class="project-card-img-wrap no-img"><div class="patent-badge-card"><span class="patent-icon">📜</span> PATENT PUBLISHED</div></div>';
       }
       html += '<div class="project-card-body">';
       html += '<h3>' + escHtml(proj.title) + '</h3>';
-      if (proj.patentFiled) {
-        html += '<div class="patent-inline-badge"><span>📜</span> Patent Filed</div>';
+      if (proj.patentPublished || proj.patentFiled) {
+        html += '<div class="patent-inline-badge"><span>📜</span> Patent Published</div>';
       }
       html += '<div class="project-card-tech">';
       proj.tech.forEach(function (t) {
@@ -1109,11 +1356,11 @@
     // Patent badge in detail
     var existingPatentBadge = document.getElementById('detail-patent-badge');
     if (existingPatentBadge) existingPatentBadge.remove();
-    if (proj.patentFiled && detailTitle) {
+    if ((proj.patentPublished || proj.patentFiled) && detailTitle) {
       var patentBadge = document.createElement('div');
       patentBadge.id = 'detail-patent-badge';
       patentBadge.className = 'detail-patent-badge';
-      patentBadge.innerHTML = '<span class="patent-glow-icon">📜</span><span>PATENT FILED</span>';
+      patentBadge.innerHTML = '<span class="patent-glow-icon">📜</span><span>PATENT PUBLISHED</span>';
       detailTitle.insertAdjacentElement('afterend', patentBadge);
     }
 
@@ -2184,16 +2431,28 @@
       ]
     },
     experience: {
-      internship: {
-        role: 'Cybersecurity Intern',
-        company: 'Solitaire Infosys Pvt. Ltd.',
-        location: 'Mohali',
-        duration: 'Jun–Aug 2025',
+      cdac: {
+        role: 'SOC Analyst Intern',
+        company: 'Centre for Development of Advanced Computing (C-DAC)',
+        location: 'New Delhi',
+        duration: '6 Months',
         highlights: [
-          'Executed threat detection across 10+ systems',
-          'Performed network scanning and vulnerability analysis',
-          'Conducted 5+ penetration testing exercises',
-          'Worked on real-world security infrastructure'
+          'Engineered and deployed Wazuh SIEM dashboard from scratch',
+          'Monitored 35+ on-premise endpoint devices across location',
+          'Conducted Web Application Penetration Testing on internal applications',
+          'Real-time threat detection, incident triage, and custom decoder rules'
+        ]
+      },
+      solitaire: {
+        role: 'Network Engineer & Web Pentesting Intern',
+        company: 'Solitaire Infosys Pvt. Ltd.',
+        location: 'Mohali, Punjab',
+        duration: '2 Months (Jun–Aug 2025)',
+        highlights: [
+          'Configured enterprise network routing, subnets, and packet analysis with Wireshark',
+          'Conducted OWASP Top 10 web penetration testing and vulnerability assessments',
+          'Executed threat detection and network scanning across 10+ systems',
+          'Performed 5+ penetration testing exercises'
         ]
       },
       bugBounty: 'Active Bug Bounty Hunter with practical experience in finding and reporting vulnerabilities'
@@ -2223,9 +2482,9 @@
     projects: [
       {
         name: 'Keystroke Dynamics Authentication',
-        description: 'A passive, zero-interaction behavioral security layer that profiles typing rhythm, dwell time, and flight time. Achieves 90%+ anomaly detection accuracy and uses AES-256 encrypted biometric templates. Patent Filed for this innovative approach.',
+        description: 'A passive, zero-interaction behavioral security layer that profiles typing rhythm, dwell time, and flight time. Achieves 90%+ anomaly detection accuracy and uses AES-256 encrypted biometric templates. Patent Published for this innovative approach.',
         tech: ['Python', 'Machine Learning', 'Isolation Forest', 'AES-256'],
-        patentFiled: true
+        patentPublished: true
       },
       {
         name: 'CyberNet Scanner',
@@ -2321,14 +2580,18 @@
       }
     },
     {
-      patterns: ['experience', 'intern', 'work experience', 'job', 'career', 'professional', 'solitaire'],
+      patterns: ['experience', 'intern', 'work experience', 'job', 'career', 'professional', 'solitaire', 'cdac', 'c-dac', 'delhi', 'mohali'],
       response: function () {
         var exp = chatbotKnowledge.experience;
         var text = '💼 <strong>Professional Experience:</strong>\n\n';
-        text += '<strong>' + exp.internship.role + '</strong> at <strong>' + exp.internship.company + '</strong>\n';
-        text += '📍 ' + exp.internship.location + ' | 📅 ' + exp.internship.duration + '\n\n';
-        text += '<strong>Key Achievements:</strong>\n';
-        exp.internship.highlights.forEach(function (h) {
+        text += '🛡️ <strong>' + exp.cdac.role + '</strong> at <strong>' + exp.cdac.company + '</strong>\n';
+        text += '📍 ' + exp.cdac.location + ' | 📅 ' + exp.cdac.duration + '\n';
+        exp.cdac.highlights.forEach(function (h) {
+          text += '→ ' + h + '\n';
+        });
+        text += '\n🌐 <strong>' + exp.solitaire.role + '</strong> at <strong>' + exp.solitaire.company + '</strong>\n';
+        text += '📍 ' + exp.solitaire.location + ' | 📅 ' + exp.solitaire.duration + '\n';
+        exp.solitaire.highlights.forEach(function (h) {
           text += '→ ' + h + '\n';
         });
         text += '\n🏆 ' + exp.bugBounty;
